@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Relevé de constats vidéo</title>
-<meta name="claude:search" content="Outil de dépouillement vidéo : on ouvre un fichier vidéo local, on le lit à vitesse réglable et on note des constats horodatés en texte libre, la lecture se mettant en pause à chaque saisie. Les constats apparaissent en repères roses sur la frise et dans un journal, puis s'exportent en Excel. Interface bleu nuit proche d'un logiciel d'annotation ou de montage vidéo.">
+<meta name="description" content="Outil de dépouillement vidéo : lecture d'un fichier vidéo local et saisie de constats horodatés (timecode et heure exacte), exportables en Excel. La vidéo est lue sur l'ordinateur et n'est envoyée nulle part.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -25,16 +25,16 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:8px;padding:0 8
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <style>
-claude-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:18px max(3vw,16px) 8px;max-width:1240px;margin:0 auto}
-claude-header h1{font-weight:300;font-size:clamp(28px,3.4vw,36px);line-height:1.05;margin:0;text-wrap:balance}
-claude-header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 280px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:18px max(3vw,16px) 8px;max-width:1240px;margin:0 auto}
+.top h1{font-weight:300;font-size:clamp(28px,3.4vw,36px);line-height:1.05;margin:0;text-wrap:balance}
+.top p{margin:0;color:var(--mute);font-size:14px;flex:1 1 280px}
 </style>
-<claude-header>
+<header class="top">
   <h1>Relevé de constats vidéo</h1>
   <p>La vidéo est lue sur cet ordinateur et n'est envoyée nulle part. Les constats restent dans ce navigateur jusqu'à l'export.</p>
   <label class="btn pri" for="file" tabindex="0">Choisir une vidéo</label>
   <input type="file" id="file" accept="video/*,.mp4,.m4v,.webm,.mov,.mkv,.avi" hidden>
-</claude-header>
+</header>
 
 <style>
 .wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;padding:8px max(3vw,16px) 48px;max-width:1240px;margin:0 auto;align-items:start}
@@ -83,11 +83,21 @@ claude-header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 280px}
 .marks{position:absolute;left:9px;right:9px;top:0;height:20px;pointer-events:none}
 .mk{position:absolute;top:4px;width:4px;min-height:0;height:14px;padding:0;border:0;border-radius:2px;background:var(--pink);transform:translateX(-2px);pointer-events:auto}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.now{font-weight:300;font-size:clamp(30px,3.8vw,42px);font-variant-numeric:tabular-nums;line-height:1;margin-right:auto;white-space:nowrap}
+.now{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 28px;flex:1 1 100%;margin-bottom:4px}
+.now>div{font-weight:300;font-size:clamp(30px,3.8vw,42px);font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
 .now small{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:6px;white-space:normal}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;border-radius:0;min-width:44px;padding:0 9px}
-.seg button.on{background:var(--sky);color:#0a2540;font-weight:700}
+.now .hx{color:var(--sky)}
+.spd{display:flex;align-items:center;gap:10px;padding:0 4px 0 12px;border:1px solid var(--line);border-radius:10px;min-height:44px}
+.rs{width:clamp(150px,16vw,200px)}
+.rs input{display:block;width:100%;height:26px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
+.rs input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+.rs input::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+.rs input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--sky);margin-top:-6px;border:0}
+.rs input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--sky)}
+.ticks{position:relative;height:16px;font-size:13px;line-height:1;color:var(--mute)}
+.ticks span{position:absolute;top:0;left:calc(8px + (100% - 16px) * var(--p));transform:translateX(-50%);white-space:nowrap}
+.rv{min-width:64px;min-height:36px;padding:0 10px;font-variant-numeric:tabular-nums;font-weight:700;background:var(--sky);color:#0a2540;border-color:var(--sky)}
+.rv.off{background:transparent;color:var(--ink);border-color:transparent;font-weight:600;cursor:default}
 .play{width:56px;padding:0;background:var(--sky);color:#0a2540;border-color:var(--sky)}
 </style>
   <div class="bar">
@@ -95,17 +105,27 @@ claude-header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 280px}
     <div class="marks" id="marks"></div>
   </div>
   <div class="ctl" id="ctl">
-    <div class="now"><span id="tnow">00:00:00.0</span><small><span id="tdur">Aucune vidéo chargée</span> <span id="tclk"></span></small></div>
+    <div class="now">
+      <div><span id="tnow">00:00:00.0</span><small id="tdur">Aucune vidéo chargée</small></div>
+      <div class="hx" id="hxw" hidden><span id="hx">--:--:--</span><small>heure exacte</small></div>
+    </div>
     <button data-s="-30">−30 s</button><button data-s="-5">−5 s</button>
     <button class="play" id="pp" aria-label="Lecture"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path id="ppi" d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
     <button data-s="5">+5 s</button><button data-s="30">+30 s</button>
-    <div class="seg" id="rates" role="group" aria-label="Vitesse"><button data-r="0.5">×0,5</button><button data-r="1">×1</button><button data-r="2">×2</button><button data-r="4">×4</button><button data-r="8">×8</button></div>
+    <div class="spd">
+      <div class="rs">
+        <input type="range" id="rate" min="0" max="1000" step="1" value="250" aria-label="Vitesse de lecture">
+        <div class="ticks" aria-hidden="true"><span style="--p:0">×0,5</span><span style="--p:.25">×1</span><span style="--p:.5">×2</span><span style="--p:.75">×4</span><span style="--p:1">×8</span></div>
+      </div>
+      <button id="rateV" class="rv off" title="Revenir à la vitesse normale (×1)">×1</button>
+    </div>
   </div>
 
 <style>
 .ed{margin-top:16px;background:var(--pan);color:var(--pk);border-radius:14px;padding:14px 16px 10px;border-left:6px solid var(--pink)}
 .edh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;color:var(--pm)}
 .edh b{font-size:24px;color:var(--pk);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.edh #capX{display:inline-flex;align-items:center;gap:8px}
 .edh button{margin-left:auto;border-color:var(--pl);min-height:38px;font-size:14px}
 .ed textarea{display:block;width:100%;margin:10px 0;font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid var(--pl);background:transparent;color:inherit;resize:vertical;min-height:92px}
 .edf{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:14px;color:var(--pm)}
@@ -116,7 +136,7 @@ claude-header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 280px}
 .keys{color:var(--mute);font-size:13px;margin:12px 0 0;line-height:2}
 </style>
   <div class="ed">
-    <div class="edh"><span id="capL">Nouveau constat à</span> <b id="capT">—</b> <span id="capC"></span><button id="recap">Prendre l'instant affiché</button></div>
+    <div class="edh"><span id="capL">Nouveau constat à</span> <b id="capT">—</b> <span id="capX" hidden>· heure exacte <b id="capH"></b></span><button id="recap">Prendre l'instant affiché</button></div>
     <textarea id="txt" rows="3" aria-label="Constat" placeholder="Pendant la lecture, appuyez sur Entrée ou cliquez ici : la vidéo se met en pause, l'instant est figé et vous écrivez librement. Maj+Entrée pour aller à la ligne."></textarea>
     <div class="edf">
       <label><input type="checkbox" id="oPause"> Pause pendant la saisie</label>
@@ -139,7 +159,7 @@ claude-header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 280px}
 .cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end;margin:12px 0;padding:12px;border:1px dashed var(--pl);border-radius:10px;font-size:13px}
 .cal label{display:grid;gap:4px;color:var(--pm)}
 .cal input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--pl);background:transparent;color:var(--pk);width:100%}
-.cal button{border-color:var(--pl);white-space:normal;line-height:1.2;font-size:14px}
+.cal input[aria-invalid=true]{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
 .cal p{grid-column:1/-1;color:var(--pm);margin:0}
 .tbl{overflow:auto}
 @media(min-width:1001px){.tbl{max-height:calc(100vh - 330px);min-height:180px}}
@@ -149,7 +169,8 @@ td{padding:6px;border-bottom:1px solid var(--pl);vertical-align:top}
 td.tx{white-space:pre-wrap;overflow-wrap:anywhere}
 td.hc{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pm)}
 .tc{min-height:36px;padding:0 8px;font-variant-numeric:tabular-nums;color:var(--pt);border-color:var(--pl);font-weight:600}
-.act{white-space:nowrap}.act button{min-height:36px;padding:0 8px;font-size:13px;border:0;color:var(--pm);text-decoration:underline}
+.act{white-space:nowrap}.act button{display:flex;min-height:32px;padding:0 8px;font-size:13px;border:0;color:var(--pm);text-decoration:underline}
+@media(max-width:600px){.act button{display:inline-flex;min-height:40px}}
 .empty{color:var(--pm);font-size:15px;margin:14px 2px}
 .wipe{margin-top:14px;border:0;color:var(--pm);font-size:13px;text-decoration:underline;padding:0 4px;white-space:normal}
 .wipe.arm{color:#fff;background:#b3184a;text-decoration:none;padding:0 14px}
@@ -163,13 +184,12 @@ td.hc{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pm)}
   </div>
   <p class="vn" id="vname">Aucune vidéo</p>
   <div class="cal">
-    <label>Date des images<input type="date" id="vdate"></label>
-    <label>Heure lue à l'image<input id="hclock" placeholder="hh:mm:ss" inputmode="numeric" autocomplete="off"></label>
-    <button id="cal">Caler sur l'instant affiché</button>
+    <label>Date de la vidéo<input type="date" id="vdate"></label>
+    <label>Heure de début de la vidéo<input id="hstart" placeholder="hh:mm:ss, hh:mm ou 14h30" autocomplete="off" spellcheck="false"></label>
     <p id="calinfo"></p>
   </div>
   <div class="tbl">
-    <table class="stack"><thead><tr><th>Position</th><th>Heure image</th><th>Constat</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <table class="stack"><thead><tr><th>Timecode</th><th>Heure exacte</th><th>Constat</th><th></th></tr></thead><tbody id="rows"></tbody></table>
   </div>
   <p class="empty" id="empty">Aucun constat pour l'instant. Pendant la lecture, appuyez sur Entrée : la vidéo se met en pause, l'instant est figé, et vous écrivez ce que vous voulez.</p>
   <button class="wipe" id="wipe" hidden>Effacer les constats de cette vidéo</button>
@@ -187,8 +207,9 @@ td.hc{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pm)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const v=$('vid'),txt=$('txt'),stage=$('stage'),seek=$('seek');
-const KEY='releve-constats-v1',RATES=[0.5,1,2,4,8];
+const v=$('vid'),txt=$('txt'),stage=$('stage'),seek=$('seek'),hs=$('hstart');
+const KEY='releve-constats-v1',RMIN=0.5,RMAX=8,STEPS=[0.5,0.75,1,1.25,1.5,1.75,2,2.5,3,4,5,6,8];
+const rateEl=document.getElementById('rate');
 const PLAY='M7 4l13 8-13 8z',PAUSE='M6 4h4v16H6zM14 4h4v16h-4z';
 let S={videos:{},opts:{pause:true,resume:true,back:0,rate:1},last:null};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.videos){S.videos=o.videos;S.opts=Object.assign(S.opts,o.opts||{});S.last=o.last||null}}catch(e){}
@@ -198,8 +219,24 @@ const cv=()=>cur?S.videos[cur]:null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0');
 const fmt=(t,dec=true)=>{t=Math.max(0,+t||0);const ds=Math.floor(t*10+1e-6),h=Math.floor(ds/36000),m=Math.floor(ds%36000/600),s=Math.floor(ds%600/10);return p2(h)+':'+p2(m)+':'+p2(s)+(dec?'.'+ds%10:'')};
-const clockOf=(V,t)=>V&&V.offset!=null?fmt((((t+V.offset)%86400)+86400)%86400,false):'';
-const parseClock=s=>{const m=String(s).trim().match(/^(\d{1,2})\s*[:hH.]\s*(\d{1,2})(?:\s*[:mM.]\s*(\d{1,2}))?/);if(!m||+m[1]>23||+m[2]>59||+(m[3]||0)>59)return null;return +m[1]*3600+ +m[2]*60+ +(m[3]||0)};
+/* Heure de début stockée dans V.offset (secondes depuis minuit) : heure exacte = début + timecode */
+const startOf=V=>V&&V.offset!=null&&isFinite(V.offset)?((V.offset%86400)+86400)%86400:null;
+const clockOf=(V,t)=>{const s=startOf(V);return s==null?'':fmt((s+t)%86400,false)};
+const dateOf=(V,t)=>{
+  if(!V||!V.date)return '';const p=V.date.split('-').map(Number);if(p.length!==3||!p[0])return '';
+  const s=startOf(V),add=s==null?0:Math.floor((s+t)/86400),d=new Date(p[0],p[1]-1,p[2]+add);
+  return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear();
+};
+/* Accepte 14:30:15, 14:30, 14h30, 14h30m15s, 14 h 30, 14.30, 1430, 143015, 9h */
+const parseClock=raw=>{
+  const s=String(raw).trim().toLowerCase();if(!s)return null;
+  if(!/^[\d\s:h.'ms,in]+$/.test(s))return null;
+  let g=s.match(/\d+/g);if(!g||g.length>4)return null;
+  if(g.length===1&&g[0].length>2){const d=g[0];if(d.length>6)return null;g=d.length<=4?[d.slice(0,-2),d.slice(-2)]:[d.slice(0,-4),d.slice(-4,-2),d.slice(-2)]}
+  const h=+g[0],m=+(g[1]||0),sec=+(g[2]||0);
+  if(g[0].length>2||h>23||m>59||sec>59)return null;
+  return h*3600+m*60+sec;
+};
 const hasVid=()=>!!v.getAttribute('src')&&v.readyState>0;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const plural=(n,w)=>n+' '+w+(n>1?'s':'');
@@ -212,7 +249,7 @@ function loadFile(f){
   const old=v.getAttribute('src');if(old)URL.revokeObjectURL(old);
   pending=null;editing=null;txt.value='';
   cur=f.name+'|'+f.size;
-  if(!S.videos[cur])S.videos[cur]={name:f.name,size:f.size,date:'',offset:null,calAt:0,pos:0,notes:[]};
+  if(!S.videos[cur])S.videos[cur]={name:f.name,size:f.size,date:'',offset:null,pos:0,notes:[]};
   S.last=cur;persist();
   $('err').hidden=true;
   v.src=URL.createObjectURL(f);stage.classList.add('on');
@@ -222,19 +259,27 @@ function loadFile(f){
 function updTime(){
   const t=v.currentTime||0,V0=cv();
   $('tnow').textContent=fmt(t);if(!drag)seek.value=t;
-  const d=v.duration;$('tdur').textContent=hasVid()&&isFinite(d)&&d>0?'sur '+fmt(d,false):'Aucune vidéo chargée';
-  const c=hasVid()?clockOf(V0,t):'';$('tclk').textContent=c?'· heure à l\'image '+c:'';
+  const d=v.duration;$('tdur').textContent=hasVid()&&isFinite(d)&&d>0?'timecode · durée '+fmt(d,false):'Aucune vidéo chargée';
+  const c=hasVid()?clockOf(V0,t):'';$('hxw').hidden=!c;if(c)$('hx').textContent=c;
   if(V0&&hasVid()&&!v.paused&&Math.abs((V0.pos||0)-t)>5){V0.pos=t;persist()}
 }
 const ppIcon=()=>{$('ppi').setAttribute('d',v.paused?PLAY:PAUSE);$('pp').setAttribute('aria-label',v.paused?'Lecture':'Pause')};
 const toggle=()=>{if(!hasVid())return;v.paused?v.play().catch(()=>{}):v.pause()};
 const seekBy=d=>{if(!hasVid())return;v.currentTime=Math.min(Math.max(0,v.currentTime+d),v.duration||0)};
-const markRate=()=>{for(const b of $('rates').children)b.classList.toggle('on',+b.dataset.r===(S.opts.rate||1))};
-const setRate=r=>{S.opts.rate=r;persist();v.playbackRate=r;markRate()};
-const stepRate=dir=>{const i=RATES.indexOf(S.opts.rate||1);setRate(RATES[Math.min(RATES.length-1,Math.max(0,(i<0?1:i)+dir))])};
+/* Curseur de vitesse logarithmique : ×1 au quart, ×2 au milieu, ×4 aux trois quarts.
+   Pas de 0,1 sous ×2, puis de 0,25 jusqu'à ×8. */
+const clampRate=r=>Math.min(RMAX,Math.max(RMIN,+r||1));
+const toPos=r=>Math.round(Math.log2(clampRate(r)/RMIN)/Math.log2(RMAX/RMIN)*1000);
+const fromPos=p=>{const r=RMIN*Math.pow(RMAX/RMIN,p/1000);return clampRate(r<2?Math.round(r*10)/10:Math.round(r*4)/4)};
+const fmtRate=r=>'×'+String(Math.round(r*100)/100).replace('.',',');
+const markRate=(thumb=true)=>{const r=clampRate(S.opts.rate);if(thumb)rateEl.value=toPos(r);const b=$('rateV');b.textContent=fmtRate(r);b.classList.toggle('off',r===1);b.setAttribute('aria-label','Vitesse '+fmtRate(r)+(r===1?'':', revenir à ×1'));rateEl.setAttribute('aria-valuetext',fmtRate(r))};
+const setRate=(r,thumb=true)=>{r=clampRate(r);S.opts.rate=r;persist();v.playbackRate=r;markRate(thumb)};
+const stepRate=dir=>{const r=clampRate(S.opts.rate),n=dir>0?STEPS.find(x=>x>r+1e-6):STEPS.slice().reverse().find(x=>x<r-1e-6);if(n!=null)setRate(n)};
+rateEl.addEventListener('input',()=>setRate(fromPos(+rateEl.value),false));
+rateEl.addEventListener('change',()=>markRate());
 
 v.addEventListener('loadedmetadata',()=>{
-  seek.max=v.duration||0;v.playbackRate=S.opts.rate||1;
+  seek.max=v.duration||0;v.playbackRate=clampRate(S.opts.rate);
   const V0=cv(),n=V0?V0.notes.length:0;
   if(V0&&V0.pos>5&&V0.pos<v.duration-1){v.currentTime=V0.pos;toast('Reprise à '+fmt(V0.pos,false)+(n?' · '+plural(n,'constat')+' retrouvé'+(n>1?'s':''):''))}
   else if(n)toast(plural(n,'constat')+' retrouvé'+(n>1?'s':'')+' pour cette vidéo');
@@ -248,7 +293,7 @@ v.addEventListener('click',toggle);
 
 seek.addEventListener('input',()=>{drag=true;if(hasVid())v.currentTime=+seek.value;$('tnow').textContent=fmt(+seek.value)});
 seek.addEventListener('change',()=>{drag=false});seek.addEventListener('pointerup',()=>{drag=false});
-$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)seekBy(+b.dataset.s);else if(b.dataset.r)setRate(+b.dataset.r);else if(b.id==='pp')toggle()});
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)seekBy(+b.dataset.s);else if(b.id==='rateV')setRate(1);else if(b.id==='pp')toggle()});
 $('marks').addEventListener('click',e=>{const b=e.target.closest('.mk');if(b&&hasVid())v.currentTime=+b.dataset.t});
 
 function capture(){
@@ -261,7 +306,7 @@ function showCap(){
   const V0=cv();
   $('capL').textContent=editing?'Modification du constat à':'Nouveau constat à';
   $('capT').textContent=pending?fmt(pending.t):'—';
-  const c=pending?clockOf(V0,pending.t):'';$('capC').textContent=c?'heure à l\'image '+c:'';
+  const c=pending?clockOf(V0,pending.t):'';$('capX').hidden=!c;$('capH').textContent=c;
   $('ok').firstChild.textContent=editing?'Mettre à jour ':'Enregistrer ';
 }
 function finish(){
@@ -285,6 +330,8 @@ const oP=$('oPause'),oR=$('oResume'),oB=$('oBack');
 oP.checked=!!S.opts.pause;oR.checked=!!S.opts.resume;oB.value=String(S.opts.back||0);
 oP.onchange=()=>{S.opts.pause=oP.checked;persist()};oR.onchange=()=>{S.opts.resume=oR.checked;persist()};oB.onchange=()=>{S.opts.back=+oB.value;persist()};
 
+const startInfo=V0=>!V0?'Chargez une vidéo pour saisir son heure de début.':startOf(V0)!=null?'Heure exacte = heure de début + timecode. Toute modification de l\'heure de début recalcule les constats de cette vidéo.':'Sans heure de début, seul le timecode est affiché et exporté.';
+
 function render(){
   const V0=cv(),notes=V0?V0.notes.slice().sort((a,b)=>a.t-b.t):[];
   $('cnt').textContent=plural(notes.length,'constat');
@@ -292,9 +339,11 @@ function render(){
   $('rows').innerHTML=notes.map(n=>`<tr data-id="${esc(n.id)}"><td><button class="tc" title="Revenir à ce passage">${fmt(n.t)}</button></td><td class="hc">${esc(clockOf(V0,n.t)||'—')}</td><td class="tx">${esc(n.text)}</td><td class="act"><button data-a="e">Modifier</button><button data-a="d">Supprimer</button></td></tr>`).join('');
   $('empty').hidden=notes.length>0;$('wipe').hidden=!notes.length;
   const d=v.duration;
-  $('marks').innerHTML=hasVid()&&isFinite(d)&&d>0?notes.map(n=>`<button class="mk" tabindex="-1" data-t="${n.t}" style="left:${Math.min(100,n.t/d*100).toFixed(3)}%" title="${fmt(n.t)} : ${esc(n.text.slice(0,80))}"></button>`).join(''):'';
+  $('marks').innerHTML=hasVid()&&isFinite(d)&&d>0?notes.map(n=>{const c=clockOf(V0,n.t);return `<button class="mk" tabindex="-1" data-t="${n.t}" style="left:${Math.min(100,n.t/d*100).toFixed(3)}%" title="${fmt(n.t)}${c?' ('+c+')':''} : ${esc(n.text.slice(0,80))}"></button>`}).join(''):'';
   $('vdate').value=V0&&V0.date||'';$('vdate').disabled=!V0;
-  $('calinfo').textContent=!V0?'Chargez une vidéo pour la caler sur l\'heure affichée à l\'image.':V0.offset!=null?'Horloge calée : position '+fmt(V0.calAt,false)+' = '+clockOf(V0,V0.calAt)+' à l\'image. L\'heure est calculée pour chaque constat.':'Non calée : seule la position dans le fichier sera exportée. Pour caler, arrêtez-vous sur une image où l\'heure est lisible.';
+  hs.disabled=!V0;
+  if(document.activeElement!==hs){const s=startOf(V0);hs.value=s==null?'':fmt(s,false);hs.removeAttribute('aria-invalid')}
+  if(hs.getAttribute('aria-invalid')!=='true')$('calinfo').textContent=startInfo(V0);
   const r=$('resume');r.hidden=!(V0&&!hasVid());if(V0&&!hasVid())r.textContent='Dernière vidéo : '+V0.name+'. Rechargez le même fichier pour reprendre où vous en étiez.';
 }
 
@@ -306,14 +355,16 @@ $('rows').addEventListener('click',e=>{
   if(b.dataset.a==='d'){V0.notes.splice(V0.notes.indexOf(n),1);persist();render();const key=cur;toast('Constat supprimé','Annuler',()=>{S.videos[key].notes.push(n);persist();render()})}
 });
 
-$('cal').onclick=()=>{
-  const V0=cv();if(!V0||!hasVid()){toast('Chargez la vidéo et placez-vous sur une image où l\'heure est lisible');return}
-  const raw=$('hclock').value.trim();
-  if(!raw){V0.offset=null;persist();render();updTime();toast('Calage retiré');return}
-  const c=parseClock(raw);if(c==null){toast('Heure attendue au format hh:mm:ss');return}
-  V0.offset=c-v.currentTime;V0.calAt=v.currentTime;persist();render();updTime();showCap();
-  toast('Horloge calée : '+fmt(v.currentTime,false)+' = '+clockOf(V0,v.currentTime));
-};
+/* Heure de début : recalcul immédiat à chaque frappe valide, sans bouton */
+hs.addEventListener('input',()=>{
+  const V0=cv();if(!V0)return;
+  const raw=hs.value.trim();
+  if(!raw){V0.offset=null;hs.removeAttribute('aria-invalid')}
+  else{const c=parseClock(raw);if(c==null){hs.setAttribute('aria-invalid','true');$('calinfo').textContent='Format non reconnu : saisissez par exemple 14:30:00, 14:30 ou 14h30.';return}
+    hs.removeAttribute('aria-invalid');V0.offset=c}
+  persist();render();updTime();showCap();
+});
+hs.addEventListener('blur',()=>{const V0=cv();if(V0&&hs.getAttribute('aria-invalid')!=='true'){const s=startOf(V0);hs.value=s==null?'':fmt(s,false)}});
 $('vdate').onchange=()=>{const V0=cv();if(V0){V0.date=$('vdate').value;persist()}};
 
 $('wipe').onclick=()=>{
@@ -326,39 +377,36 @@ $('wipe').onclick=()=>{
 
 function table(scope){
   const keys=scope==='all'?Object.keys(S.videos):(cur?[cur]:[]);
-  const out=[['Fichier vidéo','Date','Position dans la vidéo','Position (secondes)','Heure à l\'image','Constat','Saisi le']];
-  for(const k of keys){const V0=S.videos[k];if(!V0)continue;for(const n of V0.notes.slice().sort((a,b)=>a.t-b.t))out.push([V0.name,V0.date?V0.date.split('-').reverse().join('/'):'',fmt(n.t),Math.round(n.t*10)/10,clockOf(V0,n.t),n.text,new Date(n.at).toLocaleString('fr-FR')])}
+  const out=[['Fichier vidéo','Date','Timecode','Timecode (secondes)','Heure exacte','Constat','Saisi le']];
+  for(const k of keys){const V0=S.videos[k];if(!V0)continue;for(const n of V0.notes.slice().sort((a,b)=>a.t-b.t))out.push([V0.name,dateOf(V0,n.t),fmt(n.t),Math.round(n.t*10)/10,clockOf(V0,n.t),n.text,new Date(n.at).toLocaleString('fr-FR')])}
   return out;
 }
 const baseName=()=>{const V0=cv(),nm=$('scope').value==='all'||!V0?'toutes videos':V0.name.replace(/\.[^.]+$/,'');return 'constats '+nm.replace(/[^\p{L}\p{N} _-]+/gu,'_').slice(0,80)+' '+today()};
-const inClaude=!!(window.claude&&typeof window.claude.use==='function');
-const dlP=inClaude?Promise.resolve(window.claude.use('downloads')).catch(()=>null):Promise.resolve(null);
-async function deliver(name,data,mime){
-  if(inClaude){
-    const d=await dlP;if(!d){toast('Téléchargement indisponible ici : utilisez « Copier », puis collez dans Excel');return}
-    try{const r=await d.save({filename:name,data});if(r&&r.status==='saved')toast('Fichier enregistré : '+name)}
-    catch(e){const c=e&&e.code;toast(c==='declined'?'Enregistrement annulé':c==='rate_limited'?'Une demande est déjà ouverte, réessayez dans un instant':'Téléchargement impossible ici : utilisez « Copier », puis collez dans Excel')}
-    return;
-  }
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Fichier enregistré : '+name);
+function deliver(name,data,mime){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Téléchargement lancé : '+name);
 }
 $('xl').onclick=()=>{
   const rows=table($('scope').value);if(rows.length<2){toast('Aucun constat à exporter');return}
   let name=baseName(),data,mime;
   if(window.XLSX){
-    const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:30},{wch:11},{wch:14},{wch:12},{wch:14},{wch:90},{wch:20}];ws['!autofilter']={ref:ws['!ref']};
+    const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:30},{wch:11},{wch:12},{wch:12},{wch:12},{wch:90},{wch:20}];ws['!autofilter']={ref:ws['!ref']};
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Constats');
-    data=new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'}));name+='.xlsx';mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    data=XLSX.write(wb,{bookType:'xlsx',type:'array'});name+='.xlsx';mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   }else{
-    data='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');name+='.csv';mime='text/csv';
+    data='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');name+='.csv';mime='text/csv;charset=utf-8';
   }
   deliver(name,data,mime);
 };
+function copyText(s){
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(s);
+  return new Promise((ok,ko)=>{const t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(t);t.select();let r=false;try{r=document.execCommand('copy')}catch(e){}t.remove();r?ok():ko()});
+}
 $('cp').onclick=async()=>{
   const rows=table($('scope').value);if(rows.length<2){toast('Aucun constat à copier');return}
   const tsv=rows.map(r=>r.map(c=>String(c).replace(/[\t\r\n]+/g,' / ')).join('\t')).join('\n');
-  try{await navigator.clipboard.writeText(tsv);toast('Tableau copié : collez-le dans Excel')}catch(e){toast('Copie refusée par le navigateur')}
+  try{await copyText(tsv);toast('Tableau copié : collez-le dans Excel')}catch(e){toast('Copie refusée par le navigateur')}
 };
 
 $('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
@@ -373,6 +421,7 @@ document.addEventListener('keydown',e=>{
   if(tg===txt){if(k==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();commit()}else if(k==='Escape'){e.preventDefault();finish()}return}
   if(tag==='LABEL'&&(k==='Enter'||k===' ')){e.preventDefault();tg.click();return}
   if(tag==='BUTTON'&&(k==='Enter'||k===' '))return;
+  if(tg===rateEl&&/^(Arrow|Home|End|Page)/.test(k))return;
   if((tag==='INPUT'&&tg.type!=='range'&&tg.type!=='checkbox')||tag==='SELECT'||tag==='TEXTAREA'||tg.isContentEditable)return;
   if(e.ctrlKey||e.metaKey||e.altKey||!hasVid())return;
   if(k===' '||k==='k'){e.preventDefault();toggle()}
