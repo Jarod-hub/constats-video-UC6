@@ -122,7 +122,25 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:8px;padding:0 8
   </div>
 
 <style>
-.ed{margin-top:16px;background:var(--pan);color:var(--pk);border-radius:14px;padding:14px 16px 10px;border-left:6px solid var(--pink)}
+.qb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.qlab{font-size:13px;color:var(--mute);margin-right:2px}
+#qchips{display:contents}
+.chip{min-height:44px;padding:0 14px 0 8px;border-radius:999px;border-color:var(--line);max-width:100%;transition:background .15s,color .15s}
+.chip b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--pink);color:#0a2540;font-size:13px;font-weight:700}
+.chip span{overflow:hidden;text-overflow:ellipsis;max-width:24ch}
+.chip:hover{background:#0f3156}
+.chip.hit{background:var(--pink);color:#0a2540}.chip.hit b{background:#0a2540;color:var(--pink)}
+.qnone{color:var(--mute);font-size:14px}
+.qe{margin-left:auto;border-radius:999px;color:var(--sky)}
+</style>
+  <div class="qb" aria-label="Constats rapides">
+    <span class="qlab">Constats rapides</span>
+    <div id="qchips"></div>
+    <button id="qedit" class="qe" title="Ajouter, modifier, supprimer ou réordonner les raccourcis"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Éditer les raccourcis</button>
+  </div>
+
+<style>
+.ed{margin-top:12px;background:var(--pan);color:var(--pk);border-radius:14px;padding:14px 16px 10px;border-left:6px solid var(--pink)}
 .edh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;color:var(--pm)}
 .edh b{font-size:24px;color:var(--pk);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .edh #capX{display:inline-flex;align-items:center;gap:8px}
@@ -147,7 +165,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:8px;padding:0 8
       <button id="ok" class="pri">Enregistrer <kbd>Entrée</kbd></button>
     </div>
   </div>
-  <p class="keys"><kbd>Entrée</kbd> ou <kbd>N</kbd> nouveau constat · <kbd>Espace</kbd> lecture ou pause · <kbd>←</kbd> <kbd>→</kbd> 5 s, avec <kbd>Maj</kbd> 30 s · <kbd>,</kbd> <kbd>.</kbd> image par image · <kbd>+</kbd> <kbd>−</kbd> vitesse</p>
+  <p class="keys"><kbd>Entrée</kbd> ou <kbd>N</kbd> nouveau constat · <kbd>Espace</kbd> lecture ou pause · <kbd>←</kbd> <kbd>→</kbd> 5 s, avec <kbd>Maj</kbd> 30 s · <kbd>,</kbd> <kbd>.</kbd> image par image · <kbd>+</kbd> <kbd>−</kbd> vitesse · <kbd>1</kbd> à <kbd>9</kbd> constats rapides</p>
 </section>
 
 <style>
@@ -197,6 +215,48 @@ td.hc{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pm)}
 </main>
 
 <style>
+.qd{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:16px;background:var(--pan);color:var(--pk);box-shadow:0 24px 70px #000a}
+.qd::backdrop{background:rgba(4,16,28,.75)}
+.qdi{padding:18px 20px 20px}
+.qdh{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.qdh h2{margin:0 auto 0 0;font-size:24px;font-weight:600;line-height:1.1}
+.qd button{border-color:var(--pl);color:var(--pk)}
+.qd .pri{color:#0a2540;border-color:var(--pink)}
+.qhint{margin:0 0 12px;color:var(--pm);font-size:14px}
+.ql{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ql li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--pl);border-radius:12px}
+.qn{display:grid;place-items:center;width:28px;height:28px;border-radius:14px;background:var(--pink);color:#0a2540;font-weight:700;font-size:14px;margin-top:8px}
+.qn:empty{background:transparent}
+.qf{display:grid;gap:6px}
+.qd input,.qd textarea{font:inherit;font-size:16px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--pl);background:transparent;color:var(--pk);resize:vertical}
+.qd input{min-height:44px}
+.qa{display:grid;grid-template-columns:44px 44px;gap:6px}
+.qa button{min-height:40px;padding:0}
+.qa button[disabled]{opacity:.35;cursor:default}
+.qa .qdel{grid-column:1/-1;color:var(--pt);font-size:14px;padding:0 8px}
+.qadd{margin-top:16px;padding:14px;border:1px dashed var(--pl);border-radius:12px;display:grid;gap:8px}
+.qadd h3{margin:0;font-size:17px;font-weight:600}
+.qadd label{display:grid;gap:4px;font-size:13px;color:var(--pm)}
+.qadd .pri{justify-self:start}
+@media(max-width:600px){.ql li{grid-template-columns:minmax(0,1fr)}.qn{margin:0}.qa{grid-template-columns:44px 44px auto}.qa .qdel{grid-column:auto}}
+</style>
+<dialog id="qdlg" class="qd" aria-labelledby="qdt">
+  <div class="qdi">
+    <form method="dialog" class="qdh"><h2 id="qdt">Constats rapides</h2><button>Fermer</button></form>
+    <p class="qhint">Un clic sur un raccourci enregistre aussitôt le constat à l'instant de la vidéo, recul compris, sans mettre en pause. Les touches 1 à 9 déclenchent les neuf premiers. Les modifications sont enregistrées au fil de la saisie.</p>
+    <p class="qhint" id="qseed" hidden>Les raccourcis proposés au départ sont des exemples : modifiez-les ou supprimez-les.</p>
+    <ol class="ql" id="qlist"></ol>
+    <p class="qhint" id="qempty" hidden>Aucun raccourci pour l'instant.</p>
+    <div class="qadd">
+      <h3>Ajouter un raccourci</h3>
+      <label>Libellé du bouton (facultatif)<input id="qnl" maxlength="40" placeholder="ex. Caisse" autocomplete="off"></label>
+      <label>Texte du constat<textarea id="qnt" rows="2" placeholder="ex. Salarié présent en caisse"></textarea></label>
+      <button id="qadd" class="pri" type="button">Ajouter</button>
+    </div>
+  </div>
+</dialog>
+
+<style>
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:#eef6ff;color:#0a2540;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px #0007;transition:transform .25s;max-width:calc(100vw - 24px);font-size:15px;z-index:9}
 .toast.on{transform:translate(-50%,0)}
 .toast button{border-color:#0a2540;color:#0a2540;font-weight:700}
@@ -211,8 +271,10 @@ const v=$('vid'),txt=$('txt'),stage=$('stage'),seek=$('seek'),hs=$('hstart');
 const KEY='releve-constats-v1',RMIN=0.5,RMAX=8,STEPS=[0.5,0.75,1,1.25,1.5,1.75,2,2.5,3,4,5,6,8];
 const rateEl=document.getElementById('rate');
 const PLAY='M7 4l13 8-13 8z',PAUSE='M6 4h4v16H6zM14 4h4v16h-4z';
-let S={videos:{},opts:{pause:true,resume:true,back:0,rate:1},last:null};
-try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.videos){S.videos=o.videos;S.opts=Object.assign(S.opts,o.opts||{});S.last=o.last||null}}catch(e){}
+let S={videos:{},opts:{pause:true,resume:true,back:0,rate:1},last:null,quick:null,qseed:false};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.videos){S.videos=o.videos;S.opts=Object.assign(S.opts,o.opts||{});S.last=o.last||null;if(Array.isArray(o.quick))S.quick=o.quick;S.qseed=!!o.qseed}}catch(e){}
+const SEED=[['Caisse','Salarié présent en caisse'],['Rayon','Salarié en rayon (mise en rayon, réassort)'],['Clients','Clients présents dans le magasin'],['Ouvert','Magasin ouvert au public']];
+if(!Array.isArray(S.quick)){S.quick=SEED.map(([label,text],i)=>({id:'q'+i+Date.now().toString(36),label,text}));S.qseed=true}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let cur=S.last&&S.videos[S.last]?S.last:null,pending=null,editing=null,drag=false,tt=null,wipeT=null;
 const cv=()=>cur?S.videos[cur]:null;
@@ -409,6 +471,67 @@ $('cp').onclick=async()=>{
   try{await copyText(tsv);toast('Tableau copié : collez-le dans Excel')}catch(e){toast('Copie refusée par le navigateur')}
 };
 
+/* Constats rapides : un clic (ou touches 1 à 9) enregistre aussitôt le constat, sans pause */
+const qdlg=$('qdlg');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const qLabel=x=>(x.label||'').trim()||(x.text||'').trim()||'Sans texte';
+const qText=x=>(x.text||'').trim()||(x.label||'').trim();
+function renderChips(){
+  const q=S.quick;
+  $('qchips').innerHTML=q.length?q.map((x,i)=>`<button class="chip" data-i="${i}" title="${esc(qText(x))}${i<9?' · touche '+(i+1):''}">${i<9?'<b>'+(i+1)+'</b>':''}<span>${esc(qLabel(x))}</span></button>`).join(''):'<span class="qnone">Aucun constat rapide : créez-en avec « Éditer les raccourcis ».</span>';
+}
+function quickAdd(i){
+  const x=S.quick[i];if(!x)return;
+  const text=qText(x);if(!text){toast('Ce raccourci est vide : complétez-le dans « Éditer les raccourcis »');return}
+  const V0=cv();if(!V0||!hasVid()){toast('Chargez une vidéo pour horodater le constat');return}
+  const t=Math.max(0,v.currentTime-(S.opts.back||0)),n={id:uid(),t,text,at:Date.now()},key=cur;
+  V0.notes.push(n);persist();render();
+  const chip=$('qchips').querySelector(`[data-i="${i}"]`);
+  if(chip){chip.classList.remove('hit');void chip.offsetWidth;chip.classList.add('hit');setTimeout(()=>chip.classList.remove('hit'),450)}
+  const c=clockOf(V0,t),lab=qLabel(x);
+  toast('Ajouté à '+fmt(t)+(c?' ('+c+')':'')+' : '+(lab.length>40?lab.slice(0,39)+'…':lab),'Annuler',()=>{const W=S.videos[key],j=W?W.notes.indexOf(n):-1;if(j>=0){W.notes.splice(j,1);persist();render()}});
+}
+$('qchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)quickAdd(+b.dataset.i)});
+
+function renderQList(){
+  const q=S.quick;
+  $('qlist').innerHTML=q.map((x,i)=>`<li data-id="${esc(x.id)}"><span class="qn">${i<9?i+1:''}</span><div class="qf"><input class="qi-l" value="${esc(x.label||'')}" maxlength="40" placeholder="Libellé du bouton (facultatif)" aria-label="Libellé du raccourci ${i+1}"><textarea class="qi-t" rows="2" placeholder="Texte du constat" aria-label="Texte du raccourci ${i+1}">${esc(x.text||'')}</textarea></div><div class="qa"><button data-q="up" aria-label="Monter"${i?'':' disabled'}>↑</button><button data-q="down" aria-label="Descendre"${i<q.length-1?'':' disabled'}>↓</button><button data-q="del" class="qdel">Supprimer</button></div></li>`).join('');
+  $('qempty').hidden=q.length>0;$('qseed').hidden=!S.qseed;
+}
+const qTouched=()=>{if(S.qseed){S.qseed=false;$('qseed').hidden=true}};
+$('qedit').onclick=()=>{renderQList();qdlg.showModal();if(!S.quick.length)$('qnt').focus()};
+$('qlist').addEventListener('input',e=>{
+  const li=e.target.closest('li'),x=li&&S.quick.find(q=>q.id===li.dataset.id);if(!x)return;
+  if(e.target.classList.contains('qi-l'))x.label=e.target.value;else x.text=e.target.value;
+  qTouched();persist();renderChips();
+});
+$('qlist').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-q]');if(!b)return;
+  const id=b.closest('li').dataset.id,i=S.quick.findIndex(q=>q.id===id),a=b.dataset.q;if(i<0)return;
+  if(a==='del')S.quick.splice(i,1);
+  else{const j=a==='up'?i-1:i+1;if(j<0||j>=S.quick.length)return;[S.quick[i],S.quick[j]]=[S.quick[j],S.quick[i]]}
+  qTouched();persist();renderQList();renderChips();
+  if(a!=='del'){const li=[...$('qlist').children].find(l=>l.dataset.id===id),nb=li&&(li.querySelector(`[data-q="${a}"]:not([disabled])`)||li.querySelector('[data-q="del"]'));if(nb)nb.focus()}
+});
+function addQuick(){
+  const l=$('qnl').value.trim(),t=$('qnt').value.trim();
+  if(!l&&!t){$('qnt').focus();return false}
+  S.quick.push({id:uid(),label:l,text:t});qTouched();persist();renderQList();renderChips();
+  $('qnl').value='';$('qnt').value='';
+  return true;
+}
+$('qadd').onclick=()=>{if(addQuick()){$('qnl').focus();const last=$('qlist').lastElementChild;if(last)last.scrollIntoView({block:'nearest'})}};
+qdlg.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;
+  if(e.target.id==='qnl'){e.preventDefault();$('qnt').focus()}
+  else if(e.target.id==='qnt'){e.preventDefault();$('qadd').click()}
+});
+qdlg.addEventListener('click',e=>{if(e.target===qdlg)qdlg.close()});
+qdlg.addEventListener('close',()=>{
+  if($('qnl').value.trim()||$('qnt').value.trim())addQuick();
+  S.quick=S.quick.filter(x=>(x.label||'').trim()||(x.text||'').trim());persist();renderChips();
+});
+
 $('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
 document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>e.preventDefault());
 ['dragenter','dragover'].forEach(t=>stage.addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over')}));
@@ -417,6 +540,7 @@ stage.addEventListener('drop',e=>loadFile(e.dataTransfer&&e.dataTransfer.files[0
 
 document.addEventListener('click',e=>{const b=e.target.closest('button,input[type=checkbox],input[type=range]');if(b&&e.detail>0&&document.activeElement===b)b.blur()});
 document.addEventListener('keydown',e=>{
+  if(qdlg.open)return;
   const tg=e.target,tag=tg.tagName,k=e.key;
   if(tg===txt){if(k==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();commit()}else if(k==='Escape'){e.preventDefault();finish()}return}
   if(tag==='LABEL'&&(k==='Enter'||k===' ')){e.preventDefault();tg.click();return}
@@ -424,6 +548,9 @@ document.addEventListener('keydown',e=>{
   if(tg===rateEl&&/^(Arrow|Home|End|Page)/.test(k))return;
   if((tag==='INPUT'&&tg.type!=='range'&&tg.type!=='checkbox')||tag==='SELECT'||tag==='TEXTAREA'||tg.isContentEditable)return;
   if(e.ctrlKey||e.metaKey||e.altKey||!hasVid())return;
+  /* 1 à 9 : chiffres directs, pavé numérique, ou rangée du haut AZERTY sans Maj (sauf la touche 6, qui donne « - » : vitesse) */
+  const qi=/^[1-9]$/.test(k)?+k-1:(/^(Digit|Numpad)[1-9]$/.test(e.code)&&!e.shiftKey&&k!=='-'?+e.code.slice(-1)-1:-1);
+  if(qi>=0){e.preventDefault();if(S.quick[qi])quickAdd(qi);else toast('Aucun constat rapide n° '+(qi+1));return}
   if(k===' '||k==='k'){e.preventDefault();toggle()}
   else if(k==='Enter'||k==='n'||k==='N'){e.preventDefault();capture()}
   else if(k==='ArrowLeft'){e.preventDefault();seekBy(e.shiftKey?-30:-5)}
@@ -434,7 +561,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='-'){e.preventDefault();stepRate(-1)}
 });
 
-markRate();ppIcon();render();showCap();updTime();
+markRate();ppIcon();renderChips();render();showCap();updTime();
 }
 </script>
 </body></html>
