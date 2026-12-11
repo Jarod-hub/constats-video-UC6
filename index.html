@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Relevé de constats vidéo</title>
-<meta name="claude:search" content="Outil de dépouillement vidéo : on ouvre un fichier vidéo local, on le lit à vitesse réglable et on note des constats horodatés en texte libre, la lecture se mettant en pause à chaque saisie. Les constats apparaissent en repères roses sur la frise et dans un journal, puis s'exportent en Excel. Interface bleu nuit proche d'un logiciel d'annotation ou de montage vidéo.">
+<meta name="description" content="Outil de dépouillement vidéo : lecture d'un fichier vidéo local et saisie de constats horodatés (timecode et heure exacte), exportables en Excel. La vidéo est lue sur l'ordinateur et n'est envoyée nulle part.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -22,19 +22,64 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--pink);margin:0}
 select{font:inherit;font-size:16px;min-height:44px;border-radius:8px;padding:0 8px;background:var(--pan);color:var(--pk);border:1px solid var(--pl)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--pl)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--pm);font-size:13px;white-space:normal}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body class="locked"><script>try{if(localStorage.getItem('releve-constats-session'))document.body.classList.remove('locked')}catch(e){}</script>
 
 <style>
-claude-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:18px max(3vw,16px) 8px;max-width:1240px;margin:0 auto}
-claude-header h1{font-weight:300;font-size:clamp(28px,3.4vw,36px);line-height:1.05;margin:0;text-wrap:balance}
-claude-header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 280px}
+body.locked .top,body.locked main{display:none}
+body:not(.locked) .lg{display:none}
+.lg{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.lgc{width:min(400px,100%);display:grid;gap:18px}
+.lgc svg{width:120px;height:auto}
+.lgc h1{font-weight:300;font-size:clamp(30px,6vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+.lgc>p{margin:0;color:var(--mute);font-size:14px}
+.lgf{background:var(--pan);color:var(--pk);border-radius:16px;padding:20px;display:grid;gap:14px;border-top:6px solid var(--pink)}
+.lgf label{display:grid;gap:6px;font-size:14px;color:var(--pm)}
+.lgf input{font:inherit;font-size:17px;min-height:48px;padding:0 12px;border-radius:10px;border:1px solid var(--pl);background:transparent;color:var(--pk);width:100%}
+.lgf input[type=password]{letter-spacing:.3em}
+.lgf .pri{min-height:48px;font-size:17px}
+.lerr{margin:0;color:var(--pt);font-weight:600;font-size:15px}
+.lerr:empty{display:none}
 </style>
-<claude-header>
+<section class="lg" id="login" aria-label="Connexion">
+  <div class="lgc">
+    <svg viewBox="0 0 160 112" aria-hidden="true">
+      <rect x="8" y="6" width="144" height="80" rx="8" fill="#17497a" stroke="#8fd3ff" stroke-opacity=".5"/>
+      <rect x="22" y="22" width="30" height="52" rx="2" fill="#8fd3ff" opacity=".35"/><rect x="60" y="30" width="40" height="44" rx="2" fill="#8fd3ff" opacity=".55"/><rect x="108" y="18" width="30" height="56" rx="2" fill="#8fd3ff" opacity=".35"/>
+      <rect x="8" y="98" width="144" height="5" rx="2.5" fill="#2c5683"/>
+      <rect x="34" y="92" width="4" height="16" rx="2" fill="#ff5c8a"/><rect x="70" y="92" width="4" height="16" rx="2" fill="#ff5c8a"/><rect x="128" y="92" width="4" height="16" rx="2" fill="#ff5c8a"/>
+      <circle cx="98" cy="100.5" r="7" fill="#8fd3ff"/>
+    </svg>
+    <h1>Relevé de constats vidéo</h1>
+    <p>Connectez-vous pour accéder à l'application.</p>
+    <form class="lgf" id="lform" novalidate>
+      <label>Nom d'utilisateur<input id="lu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Code PIN<input id="lp" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="current-password" required></label>
+      <p class="lerr" id="lerr" role="alert"></p>
+      <button class="pri" type="submit">Se connecter</button>
+    </form>
+  </div>
+</section>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:18px max(3vw,16px) 8px;max-width:1240px;margin:0 auto}
+.top h1{font-weight:300;font-size:clamp(28px,3.4vw,36px);line-height:1.05;margin:0;text-wrap:balance}
+.top p{margin:0;color:var(--mute);font-size:14px;flex:1 1 280px}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.me{display:inline-flex;align-items:center;gap:8px;font-weight:600;margin-right:4px}
+.av{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--sky);color:#0a2540;font-weight:700}
+.me i{font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--sky);color:var(--sky)}
+</style>
+<header class="top">
   <h1>Relevé de constats vidéo</h1>
   <p>La vidéo est lue sur cet ordinateur et n'est envoyée nulle part. Les constats restent dans ce navigateur jusqu'à l'export.</p>
   <label class="btn pri" for="file" tabindex="0">Choisir une vidéo</label>
   <input type="file" id="file" accept="video/*,.mp4,.m4v,.webm,.mov,.mkv,.avi" hidden>
-</claude-header>
+  <div class="who">
+    <span class="me"><span class="av" id="meAv" aria-hidden="true"></span><span id="meName"></span><i id="meRole" hidden>admin</i></span>
+    <button id="accBtn" hidden>Comptes</button>
+    <button id="logout">Déconnexion</button>
+  </div>
+</header>
 
 <style>
 .wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;padding:8px max(3vw,16px) 48px;max-width:1240px;margin:0 auto;align-items:start}
@@ -83,11 +128,21 @@ claude-header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 280px}
 .marks{position:absolute;left:9px;right:9px;top:0;height:20px;pointer-events:none}
 .mk{position:absolute;top:4px;width:4px;min-height:0;height:14px;padding:0;border:0;border-radius:2px;background:var(--pink);transform:translateX(-2px);pointer-events:auto}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.now{font-weight:300;font-size:clamp(30px,3.8vw,42px);font-variant-numeric:tabular-nums;line-height:1;margin-right:auto;white-space:nowrap}
+.now{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 28px;flex:1 1 100%;margin-bottom:4px}
+.now>div{font-weight:300;font-size:clamp(30px,3.8vw,42px);font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
 .now small{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:6px;white-space:normal}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;border-radius:0;min-width:44px;padding:0 9px}
-.seg button.on{background:var(--sky);color:#0a2540;font-weight:700}
+.now .hx{color:var(--sky)}
+.spd{display:flex;align-items:center;gap:10px;padding:0 4px 0 12px;border:1px solid var(--line);border-radius:10px;min-height:44px}
+.rs{width:clamp(150px,16vw,200px)}
+.rs input{display:block;width:100%;height:26px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
+.rs input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+.rs input::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+.rs input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--sky);margin-top:-6px;border:0}
+.rs input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--sky)}
+.ticks{position:relative;height:16px;font-size:13px;line-height:1;color:var(--mute)}
+.ticks span{position:absolute;top:0;left:calc(8px + (100% - 16px) * var(--p));transform:translateX(-50%);white-space:nowrap}
+.rv{min-width:64px;min-height:36px;padding:0 10px;font-variant-numeric:tabular-nums;font-weight:700;background:var(--sky);color:#0a2540;border-color:var(--sky)}
+.rv.off{background:transparent;color:var(--ink);border-color:transparent;font-weight:600;cursor:default}
 .play{width:56px;padding:0;background:var(--sky);color:#0a2540;border-color:var(--sky)}
 </style>
   <div class="bar">
@@ -95,17 +150,62 @@ claude-header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 280px}
     <div class="marks" id="marks"></div>
   </div>
   <div class="ctl" id="ctl">
-    <div class="now"><span id="tnow">00:00:00.0</span><small><span id="tdur">Aucune vidéo chargée</span> <span id="tclk"></span></small></div>
+    <div class="now">
+      <div><span id="tnow">00:00:00.0</span><small id="tdur">Aucune vidéo chargée</small></div>
+      <div class="hx" id="hxw" hidden><span id="hx">--:--:--</span><small>heure exacte</small></div>
+    </div>
     <button data-s="-30">−30 s</button><button data-s="-5">−5 s</button>
     <button class="play" id="pp" aria-label="Lecture"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path id="ppi" d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
     <button data-s="5">+5 s</button><button data-s="30">+30 s</button>
-    <div class="seg" id="rates" role="group" aria-label="Vitesse"><button data-r="0.5">×0,5</button><button data-r="1">×1</button><button data-r="2">×2</button><button data-r="4">×4</button><button data-r="8">×8</button></div>
+    <div class="spd">
+      <div class="rs">
+        <input type="range" id="rate" min="0" max="1000" step="1" value="250" aria-label="Vitesse de lecture">
+        <div class="ticks" aria-hidden="true"><span style="--p:0">×0,5</span><span style="--p:.25">×1</span><span style="--p:.5">×2</span><span style="--p:.75">×4</span><span style="--p:1">×8</span></div>
+      </div>
+      <button id="rateV" class="rv off" title="Revenir à la vitesse normale (×1)">×1</button>
+    </div>
   </div>
 
 <style>
-.ed{margin-top:16px;background:var(--pan);color:var(--pk);border-radius:14px;padding:14px 16px 10px;border-left:6px solid var(--pink)}
+.qb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.qlab{font-size:13px;color:var(--mute);margin-right:2px}
+#qchips{display:contents}
+.chipw{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--line);border-radius:999px;transition:background .15s}
+.chipw:hover{background:#0f3156}
+.chip{min-height:42px;padding:0 4px 0 7px;border:0;border-radius:999px 0 0 999px;max-width:100%;transition:color .15s}
+.chip b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--pink);color:#0a2540;font-size:13px;font-weight:700}
+.chip span{overflow:hidden;text-overflow:ellipsis;max-width:24ch}
+.chx{min-height:42px;width:30px;padding:0;border:0;border-radius:0 999px 999px 0;color:var(--mute);opacity:.6}
+.chx:hover,.chx:focus-visible{opacity:1;color:var(--pink)}
+.chipw.hit{background:var(--pink)}.chipw.hit .chip,.chipw.hit .chx{color:#0a2540}.chipw.hit .chip b{background:#0a2540;color:var(--pink)}
+.qmw{position:relative}
+.qmore{border-radius:999px;gap:8px}
+.qmore[aria-expanded=true]{background:#0f3156;border-color:var(--sky)}
+.qmore svg{transition:transform .15s}.qmore[aria-expanded=true] svg{transform:rotate(180deg)}
+.qmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:6;min-width:260px;width:max-content;max-width:min(420px,calc(100vw - 32px));max-height:min(360px,60vh);overflow:auto;padding:6px;border-radius:12px;border:1px solid var(--pl);background:var(--pan);color:var(--pk);box-shadow:0 16px 40px #0008}
+.qmenu.r{left:auto;right:0}
+.qmi{display:flex;align-items:center;gap:2px;border-radius:8px}
+.qmi:hover{background:light-dark(#eef3f8,#153a61)}
+.qmb{flex:1;justify-content:flex-start;min-height:42px;padding:0 10px;border:0;text-align:left;white-space:normal;line-height:1.3;color:var(--pk)}
+.qmi .chx{min-height:38px;width:38px;border-radius:8px;color:var(--pm)}
+.qnone{color:var(--mute);font-size:14px}
+.qe{margin-left:auto;border-radius:999px;color:var(--sky)}
+</style>
+  <div class="qb" aria-label="Constats rapides">
+    <span class="qlab">Constats rapides</span>
+    <div id="qchips"></div>
+    <div class="qmw" id="qmw" hidden>
+      <button id="qmore" class="qmore" aria-haspopup="true" aria-expanded="false" aria-controls="qmenu"><span>Plus de raccourcis</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="qmenu" id="qmenu" role="menu" aria-label="Autres constats rapides" hidden></div>
+    </div>
+    <button id="qedit" class="qe" title="Ajouter, modifier, supprimer ou réordonner les raccourcis"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Éditer les raccourcis</button>
+  </div>
+
+<style>
+.ed{margin-top:12px;background:var(--pan);color:var(--pk);border-radius:14px;padding:14px 16px 10px;border-left:6px solid var(--pink)}
 .edh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;color:var(--pm)}
 .edh b{font-size:24px;color:var(--pk);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.edh #capX{display:inline-flex;align-items:center;gap:8px}
 .edh button{margin-left:auto;border-color:var(--pl);min-height:38px;font-size:14px}
 .ed textarea{display:block;width:100%;margin:10px 0;font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid var(--pl);background:transparent;color:inherit;resize:vertical;min-height:92px}
 .edf{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:14px;color:var(--pm)}
@@ -113,21 +213,23 @@ claude-header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 280px}
 .edf .sp{flex:1}
 .edf button{border-color:var(--pl);color:var(--pk)}
 .edf .pri{color:#0a2540}
+.edf button[disabled]{opacity:.4;cursor:default}
 .keys{color:var(--mute);font-size:13px;margin:12px 0 0;line-height:2}
 </style>
   <div class="ed">
-    <div class="edh"><span id="capL">Nouveau constat à</span> <b id="capT">—</b> <span id="capC"></span><button id="recap">Prendre l'instant affiché</button></div>
+    <div class="edh"><span id="capL">Nouveau constat à</span> <b id="capT">—</b> <span id="capX" hidden>· heure exacte <b id="capH"></b></span><button id="recap">Prendre l'instant affiché</button></div>
     <textarea id="txt" rows="3" aria-label="Constat" placeholder="Pendant la lecture, appuyez sur Entrée ou cliquez ici : la vidéo se met en pause, l'instant est figé et vous écrivez librement. Maj+Entrée pour aller à la ligne."></textarea>
     <div class="edf">
       <label><input type="checkbox" id="oPause"> Pause pendant la saisie</label>
       <label><input type="checkbox" id="oResume"> Relancer après l'enregistrement</label>
       <label title="Décale l'horodatage en arrière pour compenser le temps de réaction">Recul <select id="oBack"><option value="0">0 s</option><option value="2">2 s</option><option value="5">5 s</option></select></label>
       <span class="sp"></span>
+      <button id="toQuick" type="button" title="Ajouter ce texte à la liste des constats rapides" disabled>+ Mettre en raccourci</button>
       <button id="cancel">Annuler <kbd>Échap</kbd></button>
       <button id="ok" class="pri">Enregistrer <kbd>Entrée</kbd></button>
     </div>
   </div>
-  <p class="keys"><kbd>Entrée</kbd> ou <kbd>N</kbd> nouveau constat · <kbd>Espace</kbd> lecture ou pause · <kbd>←</kbd> <kbd>→</kbd> 5 s, avec <kbd>Maj</kbd> 30 s · <kbd>,</kbd> <kbd>.</kbd> image par image · <kbd>+</kbd> <kbd>−</kbd> vitesse</p>
+  <p class="keys"><kbd>Entrée</kbd> ou <kbd>N</kbd> nouveau constat · <kbd>Espace</kbd> lecture ou pause · <kbd>←</kbd> <kbd>→</kbd> 5 s, avec <kbd>Maj</kbd> 30 s · <kbd>,</kbd> <kbd>.</kbd> image par image · <kbd>+</kbd> <kbd>−</kbd> vitesse · <kbd>1</kbd> à <kbd>9</kbd> constats rapides</p>
 </section>
 
 <style>
@@ -139,7 +241,7 @@ claude-header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 280px}
 .cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end;margin:12px 0;padding:12px;border:1px dashed var(--pl);border-radius:10px;font-size:13px}
 .cal label{display:grid;gap:4px;color:var(--pm)}
 .cal input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--pl);background:transparent;color:var(--pk);width:100%}
-.cal button{border-color:var(--pl);white-space:normal;line-height:1.2;font-size:14px}
+.cal input[aria-invalid=true]{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
 .cal p{grid-column:1/-1;color:var(--pm);margin:0}
 .tbl{overflow:auto}
 @media(min-width:1001px){.tbl{max-height:calc(100vh - 330px);min-height:180px}}
@@ -149,7 +251,8 @@ td{padding:6px;border-bottom:1px solid var(--pl);vertical-align:top}
 td.tx{white-space:pre-wrap;overflow-wrap:anywhere}
 td.hc{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pm)}
 .tc{min-height:36px;padding:0 8px;font-variant-numeric:tabular-nums;color:var(--pt);border-color:var(--pl);font-weight:600}
-.act{white-space:nowrap}.act button{min-height:36px;padding:0 8px;font-size:13px;border:0;color:var(--pm);text-decoration:underline}
+.act{white-space:nowrap}.act button{display:flex;min-height:32px;padding:0 8px;font-size:13px;border:0;color:var(--pm);text-decoration:underline}
+@media(max-width:600px){.act button{display:inline-flex;min-height:40px}}
 .empty{color:var(--pm);font-size:15px;margin:14px 2px}
 .wipe{margin-top:14px;border:0;color:var(--pm);font-size:13px;text-decoration:underline;padding:0 4px;white-space:normal}
 .wipe.arm{color:#fff;background:#b3184a;text-decoration:none;padding:0 14px}
@@ -163,13 +266,12 @@ td.hc{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pm)}
   </div>
   <p class="vn" id="vname">Aucune vidéo</p>
   <div class="cal">
-    <label>Date des images<input type="date" id="vdate"></label>
-    <label>Heure lue à l'image<input id="hclock" placeholder="hh:mm:ss" inputmode="numeric" autocomplete="off"></label>
-    <button id="cal">Caler sur l'instant affiché</button>
+    <label>Date de la vidéo<input type="date" id="vdate"></label>
+    <label>Heure de début de la vidéo<input id="hstart" placeholder="hh:mm:ss, hh:mm ou 14h30" autocomplete="off" spellcheck="false"></label>
     <p id="calinfo"></p>
   </div>
   <div class="tbl">
-    <table class="stack"><thead><tr><th>Position</th><th>Heure image</th><th>Constat</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <table class="stack"><thead><tr><th>Timecode</th><th>Heure exacte</th><th>Constat</th><th></th></tr></thead><tbody id="rows"></tbody></table>
   </div>
   <p class="empty" id="empty">Aucun constat pour l'instant. Pendant la lecture, appuyez sur Entrée : la vidéo se met en pause, l'instant est figé, et vous écrivez ce que vous voulez.</p>
   <button class="wipe" id="wipe" hidden>Effacer les constats de cette vidéo</button>
@@ -177,7 +279,82 @@ td.hc{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pm)}
 </main>
 
 <style>
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:#eef6ff;color:#0a2540;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px #0007;transition:transform .25s;max-width:calc(100vw - 24px);font-size:15px;z-index:9}
+.qd{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:16px;background:var(--pan);color:var(--pk);box-shadow:0 24px 70px #000a}
+.qd::backdrop{background:rgba(4,16,28,.75)}
+.qdi{padding:18px 20px 20px}
+.qdh{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.qdh h2{margin:0 auto 0 0;font-size:24px;font-weight:600;line-height:1.1}
+.qd button{border-color:var(--pl);color:var(--pk)}
+.qd .pri{color:#0a2540;border-color:var(--pink)}
+.qhint{margin:0 0 12px;color:var(--pm);font-size:14px}
+.ql{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ql li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--pl);border-radius:12px}
+.qn{display:grid;place-items:center;width:28px;height:28px;border-radius:14px;background:var(--pink);color:#0a2540;font-weight:700;font-size:14px;margin-top:8px}
+.qn:empty{background:transparent}
+.qf{display:grid;gap:6px}
+.qd input,.qd textarea{font:inherit;font-size:16px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--pl);background:transparent;color:var(--pk);resize:vertical}
+.qd input{min-height:44px}
+.qa{display:grid;grid-template-columns:44px 44px;gap:6px}
+.qa button{min-height:40px;padding:0}
+.qa button[disabled]{opacity:.35;cursor:default}
+.qa .qdel{grid-column:1/-1;color:var(--pt);font-size:14px;padding:0 8px}
+.qadd{margin-top:16px;padding:14px;border:1px dashed var(--pl);border-radius:12px;display:grid;gap:8px}
+.qadd h3{margin:0;font-size:17px;font-weight:600}
+.qadd label{display:grid;gap:4px;font-size:13px;color:var(--pm)}
+.qadd .pri{justify-self:start}
+@media(max-width:600px){.ql li{grid-template-columns:minmax(0,1fr)}.qn{margin:0}.qa{grid-template-columns:44px 44px auto}.qa .qdel{grid-column:auto}}
+</style>
+<dialog id="qdlg" class="qd" aria-labelledby="qdt">
+  <div class="qdi">
+    <form method="dialog" class="qdh"><h2 id="qdt">Constats rapides</h2><button>Fermer</button></form>
+    <p class="qhint">Un clic sur un raccourci enregistre aussitôt le constat à l'instant de la vidéo, recul compris, sans mettre en pause. Les neuf premiers s'affichent en boutons (touches 1 à 9), les suivants dans le menu « Plus de raccourcis ». Les modifications sont enregistrées au fil de la saisie.</p>
+    <p class="qhint" id="qseed" hidden>Les raccourcis proposés au départ sont des exemples : modifiez-les ou supprimez-les.</p>
+    <ol class="ql" id="qlist"></ol>
+    <p class="qhint" id="qempty" hidden>Aucun raccourci pour l'instant.</p>
+    <div class="qadd">
+      <h3>Ajouter un raccourci</h3>
+      <label>Libellé du bouton (facultatif)<input id="qnl" maxlength="40" placeholder="ex. Caisse" autocomplete="off"></label>
+      <label>Texte du constat<textarea id="qnt" rows="2" placeholder="ex. Salarié présent en caisse"></textarea></label>
+      <button id="qadd" class="pri" type="button">Ajouter</button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+.al{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.al li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:12px;border:1px solid var(--pl);border-radius:12px}
+.al .an{font-size:17px;font-weight:600;overflow-wrap:anywhere}.al .an span{color:var(--pm);font-size:14px;font-weight:400}
+.al select{width:100%}
+.ab{display:flex;flex-wrap:wrap;gap:6px}
+.ab button{min-height:44px;padding:0 10px;font-size:14px}
+.ab button.arm{background:#b3184a;border-color:#b3184a;color:#fff}
+.ab button[disabled]{opacity:.35;cursor:default}
+.ab .qdel{color:var(--pt)}
+.aadd{margin-top:16px;padding:14px;border:1px dashed var(--pl);border-radius:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+.aadd h3{grid-column:1/-1;margin:0;font-size:17px;font-weight:600}
+.aadd label{display:grid;gap:4px;font-size:13px;color:var(--pm)}
+.aadd select{width:100%}
+.amsg{margin:12px 0 0;font-size:15px;font-weight:600;color:var(--pt)}.amsg.ok{color:var(--pk)}.amsg:empty{display:none}
+@media(max-width:600px){.al li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<dialog id="accdlg" class="qd" aria-labelledby="acct">
+  <div class="qdi">
+    <form method="dialog" class="qdh"><h2 id="acct">Comptes utilisateurs</h2><button>Fermer</button></form>
+    <p class="qhint">Les comptes sont propres à ce navigateur ; les codes PIN n'y sont jamais enregistrés en clair. Un code PIN compte de 4 à 8 chiffres.</p>
+    <ul class="al" id="acclist"></ul>
+    <form class="aadd" id="accform" novalidate>
+      <h3>Ajouter un compte</h3>
+      <label>Nom d'utilisateur<input id="anm" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
+      <label>Code PIN<input id="apn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password"></label>
+      <label>Rôle<select id="arl"><option value="user">Utilisateur</option><option value="admin">Administrateur</option></select></label>
+      <button class="pri" type="submit">Ajouter</button>
+    </form>
+    <p class="amsg" id="accmsg" role="status"></p>
+  </div>
+</dialog>
+
+<style>
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));background:#eef6ff;color:#0a2540;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px #0007;transition:transform .25s;max-width:calc(100vw - 24px);font-size:15px;z-index:9}
 .toast.on{transform:translate(-50%,0)}
 .toast button{border-color:#0a2540;color:#0a2540;font-weight:700}
 </style>
@@ -187,19 +364,38 @@ td.hc{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pm)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const v=$('vid'),txt=$('txt'),stage=$('stage'),seek=$('seek');
-const KEY='releve-constats-v1',RATES=[0.5,1,2,4,8];
+const v=$('vid'),txt=$('txt'),stage=$('stage'),seek=$('seek'),hs=$('hstart');
+const KEY='releve-constats-v1',RMIN=0.5,RMAX=8,STEPS=[0.5,0.75,1,1.25,1.5,1.75,2,2.5,3,4,5,6,8];
+const rateEl=document.getElementById('rate');
 const PLAY='M7 4l13 8-13 8z',PAUSE='M6 4h4v16H6zM14 4h4v16h-4z';
-let S={videos:{},opts:{pause:true,resume:true,back:0,rate:1},last:null};
-try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.videos){S.videos=o.videos;S.opts=Object.assign(S.opts,o.opts||{});S.last=o.last||null}}catch(e){}
+let S={videos:{},opts:{pause:true,resume:true,back:0,rate:1},last:null,quick:null,qseed:false,accounts:null};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.videos){S.videos=o.videos;S.opts=Object.assign(S.opts,o.opts||{});S.last=o.last||null;if(Array.isArray(o.quick))S.quick=o.quick;if(Array.isArray(o.accounts))S.accounts=o.accounts;S.qseed=!!o.qseed}}catch(e){}
+const SEED=[['Caisse','Salarié présent en caisse'],['Rayon','Salarié en rayon (mise en rayon, réassort)'],['Clients','Clients présents dans le magasin'],['Ouvert','Magasin ouvert au public']];
+if(!Array.isArray(S.quick)){S.quick=SEED.map(([label,text],i)=>({id:'q'+i+Date.now().toString(36),label,text}));S.qseed=true}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let cur=S.last&&S.videos[S.last]?S.last:null,pending=null,editing=null,drag=false,tt=null,wipeT=null;
 const cv=()=>cur?S.videos[cur]:null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0');
 const fmt=(t,dec=true)=>{t=Math.max(0,+t||0);const ds=Math.floor(t*10+1e-6),h=Math.floor(ds/36000),m=Math.floor(ds%36000/600),s=Math.floor(ds%600/10);return p2(h)+':'+p2(m)+':'+p2(s)+(dec?'.'+ds%10:'')};
-const clockOf=(V,t)=>V&&V.offset!=null?fmt((((t+V.offset)%86400)+86400)%86400,false):'';
-const parseClock=s=>{const m=String(s).trim().match(/^(\d{1,2})\s*[:hH.]\s*(\d{1,2})(?:\s*[:mM.]\s*(\d{1,2}))?/);if(!m||+m[1]>23||+m[2]>59||+(m[3]||0)>59)return null;return +m[1]*3600+ +m[2]*60+ +(m[3]||0)};
+/* Heure de début stockée dans V.offset (secondes depuis minuit) : heure exacte = début + timecode */
+const startOf=V=>V&&V.offset!=null&&isFinite(V.offset)?((V.offset%86400)+86400)%86400:null;
+const clockOf=(V,t)=>{const s=startOf(V);return s==null?'':fmt((s+t)%86400,false)};
+const dateOf=(V,t)=>{
+  if(!V||!V.date)return '';const p=V.date.split('-').map(Number);if(p.length!==3||!p[0])return '';
+  const s=startOf(V),add=s==null?0:Math.floor((s+t)/86400),d=new Date(p[0],p[1]-1,p[2]+add);
+  return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear();
+};
+/* Accepte 14:30:15, 14:30, 14h30, 14h30m15s, 14 h 30, 14.30, 1430, 143015, 9h */
+const parseClock=raw=>{
+  const s=String(raw).trim().toLowerCase();if(!s)return null;
+  if(!/^[\d\s:h.'ms,in]+$/.test(s))return null;
+  let g=s.match(/\d+/g);if(!g||g.length>4)return null;
+  if(g.length===1&&g[0].length>2){const d=g[0];if(d.length>6)return null;g=d.length<=4?[d.slice(0,-2),d.slice(-2)]:[d.slice(0,-4),d.slice(-4,-2),d.slice(-2)]}
+  const h=+g[0],m=+(g[1]||0),sec=+(g[2]||0);
+  if(g[0].length>2||h>23||m>59||sec>59)return null;
+  return h*3600+m*60+sec;
+};
 const hasVid=()=>!!v.getAttribute('src')&&v.readyState>0;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const plural=(n,w)=>n+' '+w+(n>1?'s':'');
@@ -210,9 +406,9 @@ function loadFile(f){
   if(!f)return;
   if(f.type&&!/^video\//.test(f.type)&&!/\.(mp4|m4v|webm|mov|mkv|ogv|avi)$/i.test(f.name)){toast('Ce fichier ne semble pas être une vidéo');return}
   const old=v.getAttribute('src');if(old)URL.revokeObjectURL(old);
-  pending=null;editing=null;txt.value='';
+  pending=null;editing=null;txt.value='';updToQuick();
   cur=f.name+'|'+f.size;
-  if(!S.videos[cur])S.videos[cur]={name:f.name,size:f.size,date:'',offset:null,calAt:0,pos:0,notes:[]};
+  if(!S.videos[cur])S.videos[cur]={name:f.name,size:f.size,date:'',offset:null,pos:0,notes:[]};
   S.last=cur;persist();
   $('err').hidden=true;
   v.src=URL.createObjectURL(f);stage.classList.add('on');
@@ -222,19 +418,27 @@ function loadFile(f){
 function updTime(){
   const t=v.currentTime||0,V0=cv();
   $('tnow').textContent=fmt(t);if(!drag)seek.value=t;
-  const d=v.duration;$('tdur').textContent=hasVid()&&isFinite(d)&&d>0?'sur '+fmt(d,false):'Aucune vidéo chargée';
-  const c=hasVid()?clockOf(V0,t):'';$('tclk').textContent=c?'· heure à l\'image '+c:'';
+  const d=v.duration;$('tdur').textContent=hasVid()&&isFinite(d)&&d>0?'timecode · durée '+fmt(d,false):'Aucune vidéo chargée';
+  const c=hasVid()?clockOf(V0,t):'';$('hxw').hidden=!c;if(c)$('hx').textContent=c;
   if(V0&&hasVid()&&!v.paused&&Math.abs((V0.pos||0)-t)>5){V0.pos=t;persist()}
 }
 const ppIcon=()=>{$('ppi').setAttribute('d',v.paused?PLAY:PAUSE);$('pp').setAttribute('aria-label',v.paused?'Lecture':'Pause')};
 const toggle=()=>{if(!hasVid())return;v.paused?v.play().catch(()=>{}):v.pause()};
 const seekBy=d=>{if(!hasVid())return;v.currentTime=Math.min(Math.max(0,v.currentTime+d),v.duration||0)};
-const markRate=()=>{for(const b of $('rates').children)b.classList.toggle('on',+b.dataset.r===(S.opts.rate||1))};
-const setRate=r=>{S.opts.rate=r;persist();v.playbackRate=r;markRate()};
-const stepRate=dir=>{const i=RATES.indexOf(S.opts.rate||1);setRate(RATES[Math.min(RATES.length-1,Math.max(0,(i<0?1:i)+dir))])};
+/* Curseur de vitesse logarithmique : ×1 au quart, ×2 au milieu, ×4 aux trois quarts.
+   Pas de 0,1 sous ×2, puis de 0,25 jusqu'à ×8. */
+const clampRate=r=>Math.min(RMAX,Math.max(RMIN,+r||1));
+const toPos=r=>Math.round(Math.log2(clampRate(r)/RMIN)/Math.log2(RMAX/RMIN)*1000);
+const fromPos=p=>{const r=RMIN*Math.pow(RMAX/RMIN,p/1000);return clampRate(r<2?Math.round(r*10)/10:Math.round(r*4)/4)};
+const fmtRate=r=>'×'+String(Math.round(r*100)/100).replace('.',',');
+const markRate=(thumb=true)=>{const r=clampRate(S.opts.rate);if(thumb)rateEl.value=toPos(r);const b=$('rateV');b.textContent=fmtRate(r);b.classList.toggle('off',r===1);b.setAttribute('aria-label','Vitesse '+fmtRate(r)+(r===1?'':', revenir à ×1'));rateEl.setAttribute('aria-valuetext',fmtRate(r))};
+const setRate=(r,thumb=true)=>{r=clampRate(r);S.opts.rate=r;persist();v.playbackRate=r;markRate(thumb)};
+const stepRate=dir=>{const r=clampRate(S.opts.rate),n=dir>0?STEPS.find(x=>x>r+1e-6):STEPS.slice().reverse().find(x=>x<r-1e-6);if(n!=null)setRate(n)};
+rateEl.addEventListener('input',()=>setRate(fromPos(+rateEl.value),false));
+rateEl.addEventListener('change',()=>markRate());
 
 v.addEventListener('loadedmetadata',()=>{
-  seek.max=v.duration||0;v.playbackRate=S.opts.rate||1;
+  seek.max=v.duration||0;v.playbackRate=clampRate(S.opts.rate);
   const V0=cv(),n=V0?V0.notes.length:0;
   if(V0&&V0.pos>5&&V0.pos<v.duration-1){v.currentTime=V0.pos;toast('Reprise à '+fmt(V0.pos,false)+(n?' · '+plural(n,'constat')+' retrouvé'+(n>1?'s':''):''))}
   else if(n)toast(plural(n,'constat')+' retrouvé'+(n>1?'s':'')+' pour cette vidéo');
@@ -248,7 +452,7 @@ v.addEventListener('click',toggle);
 
 seek.addEventListener('input',()=>{drag=true;if(hasVid())v.currentTime=+seek.value;$('tnow').textContent=fmt(+seek.value)});
 seek.addEventListener('change',()=>{drag=false});seek.addEventListener('pointerup',()=>{drag=false});
-$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)seekBy(+b.dataset.s);else if(b.dataset.r)setRate(+b.dataset.r);else if(b.id==='pp')toggle()});
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)seekBy(+b.dataset.s);else if(b.id==='rateV')setRate(1);else if(b.id==='pp')toggle()});
 $('marks').addEventListener('click',e=>{const b=e.target.closest('.mk');if(b&&hasVid())v.currentTime=+b.dataset.t});
 
 function capture(){
@@ -261,11 +465,11 @@ function showCap(){
   const V0=cv();
   $('capL').textContent=editing?'Modification du constat à':'Nouveau constat à';
   $('capT').textContent=pending?fmt(pending.t):'—';
-  const c=pending?clockOf(V0,pending.t):'';$('capC').textContent=c?'heure à l\'image '+c:'';
+  const c=pending?clockOf(V0,pending.t):'';$('capX').hidden=!c;$('capH').textContent=c;
   $('ok').firstChild.textContent=editing?'Mettre à jour ':'Enregistrer ';
 }
 function finish(){
-  const was=pending&&pending.was;pending=null;editing=null;txt.value='';
+  const was=pending&&pending.was;pending=null;editing=null;txt.value='';updToQuick();
   persist();render();showCap();txt.blur();
   if(was&&S.opts.resume&&hasVid())v.play().catch(()=>{});
 }
@@ -285,6 +489,8 @@ const oP=$('oPause'),oR=$('oResume'),oB=$('oBack');
 oP.checked=!!S.opts.pause;oR.checked=!!S.opts.resume;oB.value=String(S.opts.back||0);
 oP.onchange=()=>{S.opts.pause=oP.checked;persist()};oR.onchange=()=>{S.opts.resume=oR.checked;persist()};oB.onchange=()=>{S.opts.back=+oB.value;persist()};
 
+const startInfo=V0=>!V0?'Chargez une vidéo pour saisir son heure de début.':startOf(V0)!=null?'Heure exacte = heure de début + timecode. Toute modification de l\'heure de début recalcule les constats de cette vidéo.':'Sans heure de début, seul le timecode est affiché et exporté.';
+
 function render(){
   const V0=cv(),notes=V0?V0.notes.slice().sort((a,b)=>a.t-b.t):[];
   $('cnt').textContent=plural(notes.length,'constat');
@@ -292,9 +498,11 @@ function render(){
   $('rows').innerHTML=notes.map(n=>`<tr data-id="${esc(n.id)}"><td><button class="tc" title="Revenir à ce passage">${fmt(n.t)}</button></td><td class="hc">${esc(clockOf(V0,n.t)||'—')}</td><td class="tx">${esc(n.text)}</td><td class="act"><button data-a="e">Modifier</button><button data-a="d">Supprimer</button></td></tr>`).join('');
   $('empty').hidden=notes.length>0;$('wipe').hidden=!notes.length;
   const d=v.duration;
-  $('marks').innerHTML=hasVid()&&isFinite(d)&&d>0?notes.map(n=>`<button class="mk" tabindex="-1" data-t="${n.t}" style="left:${Math.min(100,n.t/d*100).toFixed(3)}%" title="${fmt(n.t)} : ${esc(n.text.slice(0,80))}"></button>`).join(''):'';
+  $('marks').innerHTML=hasVid()&&isFinite(d)&&d>0?notes.map(n=>{const c=clockOf(V0,n.t);return `<button class="mk" tabindex="-1" data-t="${n.t}" style="left:${Math.min(100,n.t/d*100).toFixed(3)}%" title="${fmt(n.t)}${c?' ('+c+')':''} : ${esc(n.text.slice(0,80))}"></button>`}).join(''):'';
   $('vdate').value=V0&&V0.date||'';$('vdate').disabled=!V0;
-  $('calinfo').textContent=!V0?'Chargez une vidéo pour la caler sur l\'heure affichée à l\'image.':V0.offset!=null?'Horloge calée : position '+fmt(V0.calAt,false)+' = '+clockOf(V0,V0.calAt)+' à l\'image. L\'heure est calculée pour chaque constat.':'Non calée : seule la position dans le fichier sera exportée. Pour caler, arrêtez-vous sur une image où l\'heure est lisible.';
+  hs.disabled=!V0;
+  if(document.activeElement!==hs){const s=startOf(V0);hs.value=s==null?'':fmt(s,false);hs.removeAttribute('aria-invalid')}
+  if(hs.getAttribute('aria-invalid')!=='true')$('calinfo').textContent=startInfo(V0);
   const r=$('resume');r.hidden=!(V0&&!hasVid());if(V0&&!hasVid())r.textContent='Dernière vidéo : '+V0.name+'. Rechargez le même fichier pour reprendre où vous en étiez.';
 }
 
@@ -302,18 +510,20 @@ $('rows').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const id=b.closest('tr').dataset.id,V0=cv(),n=V0&&V0.notes.find(x=>x.id===id);if(!n)return;
   if(b.classList.contains('tc')){if(hasVid())v.currentTime=n.t;else toast('Rechargez la vidéo pour revenir à ce passage');return}
-  if(b.dataset.a==='e'){editing=id;pending={t:n.t,was:false};if(hasVid()){v.pause();v.currentTime=n.t}txt.value=n.text;showCap();txt.focus();txt.scrollIntoView({block:'center'});return}
+  if(b.dataset.a==='e'){editing=id;pending={t:n.t,was:false};if(hasVid()){v.pause();v.currentTime=n.t}txt.value=n.text;updToQuick();showCap();txt.focus();txt.scrollIntoView({block:'center'});return}
   if(b.dataset.a==='d'){V0.notes.splice(V0.notes.indexOf(n),1);persist();render();const key=cur;toast('Constat supprimé','Annuler',()=>{S.videos[key].notes.push(n);persist();render()})}
 });
 
-$('cal').onclick=()=>{
-  const V0=cv();if(!V0||!hasVid()){toast('Chargez la vidéo et placez-vous sur une image où l\'heure est lisible');return}
-  const raw=$('hclock').value.trim();
-  if(!raw){V0.offset=null;persist();render();updTime();toast('Calage retiré');return}
-  const c=parseClock(raw);if(c==null){toast('Heure attendue au format hh:mm:ss');return}
-  V0.offset=c-v.currentTime;V0.calAt=v.currentTime;persist();render();updTime();showCap();
-  toast('Horloge calée : '+fmt(v.currentTime,false)+' = '+clockOf(V0,v.currentTime));
-};
+/* Heure de début : recalcul immédiat à chaque frappe valide, sans bouton */
+hs.addEventListener('input',()=>{
+  const V0=cv();if(!V0)return;
+  const raw=hs.value.trim();
+  if(!raw){V0.offset=null;hs.removeAttribute('aria-invalid')}
+  else{const c=parseClock(raw);if(c==null){hs.setAttribute('aria-invalid','true');$('calinfo').textContent='Format non reconnu : saisissez par exemple 14:30:00, 14:30 ou 14h30.';return}
+    hs.removeAttribute('aria-invalid');V0.offset=c}
+  persist();render();updTime();showCap();
+});
+hs.addEventListener('blur',()=>{const V0=cv();if(V0&&hs.getAttribute('aria-invalid')!=='true'){const s=startOf(V0);hs.value=s==null?'':fmt(s,false)}});
 $('vdate').onchange=()=>{const V0=cv();if(V0){V0.date=$('vdate').value;persist()}};
 
 $('wipe').onclick=()=>{
@@ -326,40 +536,218 @@ $('wipe').onclick=()=>{
 
 function table(scope){
   const keys=scope==='all'?Object.keys(S.videos):(cur?[cur]:[]);
-  const out=[['Fichier vidéo','Date','Position dans la vidéo','Position (secondes)','Heure à l\'image','Constat','Saisi le']];
-  for(const k of keys){const V0=S.videos[k];if(!V0)continue;for(const n of V0.notes.slice().sort((a,b)=>a.t-b.t))out.push([V0.name,V0.date?V0.date.split('-').reverse().join('/'):'',fmt(n.t),Math.round(n.t*10)/10,clockOf(V0,n.t),n.text,new Date(n.at).toLocaleString('fr-FR')])}
+  const out=[['Fichier vidéo','Date','Timecode','Timecode (secondes)','Heure exacte','Constat','Saisi le']];
+  for(const k of keys){const V0=S.videos[k];if(!V0)continue;for(const n of V0.notes.slice().sort((a,b)=>a.t-b.t))out.push([V0.name,dateOf(V0,n.t),fmt(n.t),Math.round(n.t*10)/10,clockOf(V0,n.t),n.text,new Date(n.at).toLocaleString('fr-FR')])}
   return out;
 }
 const baseName=()=>{const V0=cv(),nm=$('scope').value==='all'||!V0?'toutes videos':V0.name.replace(/\.[^.]+$/,'');return 'constats '+nm.replace(/[^\p{L}\p{N} _-]+/gu,'_').slice(0,80)+' '+today()};
-const inClaude=!!(window.claude&&typeof window.claude.use==='function');
-const dlP=inClaude?Promise.resolve(window.claude.use('downloads')).catch(()=>null):Promise.resolve(null);
-async function deliver(name,data,mime){
-  if(inClaude){
-    const d=await dlP;if(!d){toast('Téléchargement indisponible ici : utilisez « Copier », puis collez dans Excel');return}
-    try{const r=await d.save({filename:name,data});if(r&&r.status==='saved')toast('Fichier enregistré : '+name)}
-    catch(e){const c=e&&e.code;toast(c==='declined'?'Enregistrement annulé':c==='rate_limited'?'Une demande est déjà ouverte, réessayez dans un instant':'Téléchargement impossible ici : utilisez « Copier », puis collez dans Excel')}
-    return;
-  }
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Fichier enregistré : '+name);
+function deliver(name,data,mime){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Téléchargement lancé : '+name);
 }
 $('xl').onclick=()=>{
   const rows=table($('scope').value);if(rows.length<2){toast('Aucun constat à exporter');return}
   let name=baseName(),data,mime;
   if(window.XLSX){
-    const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:30},{wch:11},{wch:14},{wch:12},{wch:14},{wch:90},{wch:20}];ws['!autofilter']={ref:ws['!ref']};
+    const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:30},{wch:11},{wch:12},{wch:12},{wch:12},{wch:90},{wch:20}];ws['!autofilter']={ref:ws['!ref']};
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Constats');
-    data=new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'}));name+='.xlsx';mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    data=XLSX.write(wb,{bookType:'xlsx',type:'array'});name+='.xlsx';mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   }else{
-    data='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');name+='.csv';mime='text/csv';
+    data='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');name+='.csv';mime='text/csv;charset=utf-8';
   }
   deliver(name,data,mime);
 };
+function copyText(s){
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(s);
+  return new Promise((ok,ko)=>{const t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(t);t.select();let r=false;try{r=document.execCommand('copy')}catch(e){}t.remove();r?ok():ko()});
+}
 $('cp').onclick=async()=>{
   const rows=table($('scope').value);if(rows.length<2){toast('Aucun constat à copier');return}
   const tsv=rows.map(r=>r.map(c=>String(c).replace(/[\t\r\n]+/g,' / ')).join('\t')).join('\n');
-  try{await navigator.clipboard.writeText(tsv);toast('Tableau copié : collez-le dans Excel')}catch(e){toast('Copie refusée par le navigateur')}
+  try{await copyText(tsv);toast('Tableau copié : collez-le dans Excel')}catch(e){toast('Copie refusée par le navigateur')}
 };
+
+/* Constats rapides : un clic (ou touches 1 à 9) enregistre aussitôt le constat, sans pause */
+const qdlg=$('qdlg');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const qLabel=x=>(x.label||'').trim()||(x.text||'').trim()||'Sans texte';
+const qText=x=>(x.text||'').trim()||(x.label||'').trim();
+const QMAX=9,XSVG='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const short=s=>s.length>40?s.slice(0,39)+'…':s;
+let menuOpen=false;
+function renderChips(){
+  const q=S.quick,more=q.length-QMAX;
+  $('qchips').innerHTML=q.length?q.slice(0,QMAX).map((x,i)=>`<span class="chipw" data-i="${i}"><button class="chip" data-i="${i}" title="${esc(qText(x))} · touche ${i+1}"><b>${i+1}</b><span>${esc(qLabel(x))}</span></button><button class="chx" data-x="${i}" title="Supprimer ce raccourci" aria-label="Supprimer le raccourci « ${esc(qLabel(x))} »">${XSVG}</button></span>`).join(''):'<span class="qnone">Aucun constat rapide : créez-en avec « Éditer les raccourcis ».</span>';
+  $('qmw').hidden=more<=0;
+  $('qmore').firstChild.textContent='Plus de raccourcis (+'+Math.max(0,more)+')';
+  if(more<=0)closeMenu();else if(menuOpen)renderMenu();
+}
+function renderMenu(){
+  $('qmenu').innerHTML=S.quick.slice(QMAX).map((x,k)=>{const i=k+QMAX;return `<div class="qmi"><button class="qmb" role="menuitem" data-i="${i}" title="${esc(qText(x))}">${esc(qLabel(x))}</button><button class="chx" data-x="${i}" title="Supprimer ce raccourci" aria-label="Supprimer le raccourci « ${esc(qLabel(x))} »">${XSVG}</button></div>`}).join('');
+}
+function openMenu(kb){
+  menuOpen=true;renderMenu();const m=$('qmenu');m.hidden=false;m.classList.remove('r');$('qmore').setAttribute('aria-expanded','true');
+  if(m.getBoundingClientRect().right>window.innerWidth-8)m.classList.add('r');
+  if(kb){const f=m.querySelector('.qmb');if(f)f.focus()}
+}
+function closeMenu(refocus){
+  if(!menuOpen)return;menuOpen=false;$('qmenu').hidden=true;$('qmore').setAttribute('aria-expanded','false');
+  if(refocus)$('qmore').focus();
+}
+function delQuick(i){
+  const x=S.quick[i];if(!x)return;
+  S.quick.splice(i,1);qTouched();persist();renderChips();if(qdlg.open)renderQList();
+  toast('Raccourci « '+short(qLabel(x))+' » supprimé','Annuler',()=>{S.quick.splice(Math.min(i,S.quick.length),0,x);persist();renderChips();if(qdlg.open)renderQList()});
+}
+function quickAdd(i){
+  const x=S.quick[i];if(!x)return;
+  const text=qText(x);if(!text){toast('Ce raccourci est vide : complétez-le dans « Éditer les raccourcis »');return}
+  const V0=cv();if(!V0||!hasVid()){toast('Chargez une vidéo pour horodater le constat');return}
+  const t=Math.max(0,v.currentTime-(S.opts.back||0)),n={id:uid(),t,text,at:Date.now()},key=cur;
+  V0.notes.push(n);persist();render();
+  const chip=$('qchips').querySelector(`.chipw[data-i="${i}"]`);
+  if(chip){chip.classList.remove('hit');void chip.offsetWidth;chip.classList.add('hit');setTimeout(()=>chip.classList.remove('hit'),450)}
+  const c=clockOf(V0,t),lab=qLabel(x);
+  toast('Ajouté à '+fmt(t)+(c?' ('+c+')':'')+' : '+(lab.length>40?lab.slice(0,39)+'…':lab),'Annuler',()=>{const W=S.videos[key],j=W?W.notes.indexOf(n):-1;if(j>=0){W.notes.splice(j,1);persist();render()}});
+}
+$('qchips').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){delQuick(+x.dataset.x);return}const b=e.target.closest('.chip');if(b)quickAdd(+b.dataset.i)});
+$('qmore').addEventListener('click',e=>{menuOpen?closeMenu():openMenu(e.detail===0)});
+$('qmenu').addEventListener('click',e=>{
+  const x=e.target.closest('[data-x]');if(x){delQuick(+x.dataset.x);return}
+  const b=e.target.closest('.qmb');if(b){closeMenu();quickAdd(+b.dataset.i)}
+});
+document.addEventListener('click',e=>{if(menuOpen&&!e.composedPath().includes($('qmw')))closeMenu()});
+
+/* « + Mettre en raccourci » : ajoute le texte en cours sans effacer le constat */
+const updToQuick=()=>{$('toQuick').disabled=!txt.value.trim()};
+txt.addEventListener('input',updToQuick);
+$('toQuick').addEventListener('mousedown',e=>e.preventDefault());
+$('toQuick').addEventListener('click',()=>{
+  const text=txt.value.trim();if(!text){txt.focus();return}
+  const j=S.quick.findIndex(x=>qText(x)===text);
+  if(j>=0){toast('Déjà dans les raccourcis'+(j<QMAX?' (touche '+(j+1)+')':' (menu « Plus de raccourcis »)'));txt.focus();return}
+  const x={id:uid(),label:'',text};S.quick.push(x);qTouched();persist();renderChips();
+  const n=S.quick.length;
+  toast('Ajouté aux raccourcis'+(n<=QMAX?' (touche '+n+')':' (menu « Plus de raccourcis »)'),'Annuler',()=>{const k=S.quick.indexOf(x);if(k>=0){S.quick.splice(k,1);persist();renderChips()}});
+  txt.focus();
+});
+
+function renderQList(){
+  const q=S.quick;
+  $('qlist').innerHTML=q.map((x,i)=>`<li data-id="${esc(x.id)}"><span class="qn">${i<9?i+1:''}</span><div class="qf"><input class="qi-l" value="${esc(x.label||'')}" maxlength="40" placeholder="Libellé du bouton (facultatif)" aria-label="Libellé du raccourci ${i+1}"><textarea class="qi-t" rows="2" placeholder="Texte du constat" aria-label="Texte du raccourci ${i+1}">${esc(x.text||'')}</textarea></div><div class="qa"><button data-q="up" aria-label="Monter"${i?'':' disabled'}>↑</button><button data-q="down" aria-label="Descendre"${i<q.length-1?'':' disabled'}>↓</button><button data-q="del" class="qdel">Supprimer</button></div></li>`).join('');
+  $('qempty').hidden=q.length>0;$('qseed').hidden=!S.qseed;
+}
+const qTouched=()=>{if(S.qseed){S.qseed=false;$('qseed').hidden=true}};
+$('qedit').onclick=()=>{renderQList();qdlg.showModal();if(!S.quick.length)$('qnt').focus()};
+$('qlist').addEventListener('input',e=>{
+  const li=e.target.closest('li'),x=li&&S.quick.find(q=>q.id===li.dataset.id);if(!x)return;
+  if(e.target.classList.contains('qi-l'))x.label=e.target.value;else x.text=e.target.value;
+  qTouched();persist();renderChips();
+});
+$('qlist').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-q]');if(!b)return;
+  const id=b.closest('li').dataset.id,i=S.quick.findIndex(q=>q.id===id),a=b.dataset.q;if(i<0)return;
+  if(a==='del')S.quick.splice(i,1);
+  else{const j=a==='up'?i-1:i+1;if(j<0||j>=S.quick.length)return;[S.quick[i],S.quick[j]]=[S.quick[j],S.quick[i]]}
+  qTouched();persist();renderQList();renderChips();
+  if(a!=='del'){const li=[...$('qlist').children].find(l=>l.dataset.id===id),nb=li&&(li.querySelector(`[data-q="${a}"]:not([disabled])`)||li.querySelector('[data-q="del"]'));if(nb)nb.focus()}
+});
+function addQuick(){
+  const l=$('qnl').value.trim(),t=$('qnt').value.trim();
+  if(!l&&!t){$('qnt').focus();return false}
+  S.quick.push({id:uid(),label:l,text:t});qTouched();persist();renderQList();renderChips();
+  $('qnl').value='';$('qnt').value='';
+  return true;
+}
+$('qadd').onclick=()=>{if(addQuick()){$('qnl').focus();const last=$('qlist').lastElementChild;if(last)last.scrollIntoView({block:'nearest'})}};
+qdlg.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;
+  if(e.target.id==='qnl'){e.preventDefault();$('qnt').focus()}
+  else if(e.target.id==='qnt'){e.preventDefault();$('qadd').click()}
+});
+qdlg.addEventListener('click',e=>{if(e.target===qdlg)qdlg.close()});
+qdlg.addEventListener('close',()=>{
+  if($('qnl').value.trim()||$('qnt').value.trim())addQuick();
+  S.quick=S.quick.filter(x=>(x.label||'').trim()||(x.text||'').trim());persist();renderChips();
+});
+
+/* Comptes et session. Les PIN sont stockés hachés (SHA-256 + sel).
+   Verrou d'usage côté navigateur : ce n'est pas une protection forte. */
+const sha256=(()=>{const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0xfc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x6ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);const r=(x,k)=>(x>>>k)|(x<<(32-k));return s=>{const m=new TextEncoder().encode(s),l=m.length,n=((l+9+63)>>6)<<6,b=new Uint8Array(n);b.set(m);b[l]=0x80;const dv=new DataView(b.buffer);dv.setUint32(n-4,(l*8)>>>0);dv.setUint32(n-8,Math.floor(l*8/4294967296));const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19],w=new Uint32Array(64);for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0}let a=H[0],c1=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])>>>0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&c1)^(a&c)^(c1&c)))>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=c1;c1=a;a=(t1+t2)>>>0}H[0]=(H[0]+a)>>>0;H[1]=(H[1]+c1)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0}return H.map(x=>x.toString(16).padStart(8,'0')).join('')}})();
+const SKEY='releve-constats-session',DEFAULT_ACC=[{"id": "u-william", "name": "William", "role": "user", "salt": "3b84f17ed00771b1", "hash": "9f0d1a62ddc1a0dc77d3c76eae1cbef36625f0a217f8b7b6d5602d8f9c7a4638"}, {"id": "u-jarod", "name": "Jarod", "role": "admin", "salt": "7f86812ae8e928a4", "hash": "cfacc9866f2c170a9bd33bc4e5e14896c832ceb9515180727ac5b493c08d3c2f"}];
+const norm=s=>String(s||'').trim().toLocaleLowerCase('fr').normalize('NFC');
+const newSalt=()=>{const a=new Uint8Array(8);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<8;i++)a[i]=Math.random()*256|0}return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const pinHash=(salt,pin)=>sha256(salt+':'+pin);
+const validPin=p=>/^\d{4,8}$/.test(p);
+if(!Array.isArray(S.accounts)||!S.accounts.length){S.accounts=DEFAULT_ACC.map(a=>({...a}));persist()}
+else if(!S.accounts.some(a=>a.role==='admin')){const j=S.accounts.find(a=>norm(a.name)==='jarod');if(j)j.role='admin';else S.accounts.push({...DEFAULT_ACC[1]});persist()}
+let sessId=null;try{sessId=(JSON.parse(localStorage.getItem(SKEY)||'null')||{}).id||null}catch(e){}
+let me=null;
+const accdlg=$('accdlg');
+function applyAuth(){
+  me=sessId&&S.accounts.find(a=>a.id===sessId)||null;
+  document.body.classList.toggle('locked',!me);
+  if(me){
+    $('meName').textContent=me.name;$('meAv').textContent=me.name.trim().charAt(0).toUpperCase();
+    $('meRole').hidden=me.role!=='admin';$('accBtn').hidden=me.role!=='admin';
+  }else{
+    sessId=null;try{localStorage.removeItem(SKEY)}catch(e){}
+    if(hasVid())v.pause();
+    closeMenu();if(qdlg.open)qdlg.close();if(accdlg.open)accdlg.close();
+    setTimeout(()=>$('lu').focus(),0);
+  }
+}
+$('lform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const u=norm($('lu').value),pin=$('lp').value.trim(),err=$('lerr');
+  if(!u||!pin){err.textContent='Saisissez votre nom d\'utilisateur et votre code PIN.';(u?$('lp'):$('lu')).focus();return}
+  const a=S.accounts.find(x=>norm(x.name)===u);
+  if(!a||pinHash(a.salt,pin)!==a.hash){err.textContent='Nom d\'utilisateur ou code PIN incorrect.';$('lp').value='';$('lp').focus();return}
+  sessId=a.id;try{localStorage.setItem(SKEY,JSON.stringify({id:a.id,at:Date.now()}))}catch(e){}
+  err.textContent='';$('lp').value='';$('lu').value='';
+  applyAuth();toast('Connecté : '+a.name);
+});
+$('logout').onclick=()=>{sessId=null;applyAuth()};
+
+const amsg=(t,ok)=>{const m=$('accmsg');m.textContent=t;m.className='amsg'+(ok?' ok':'')};
+const admins=()=>S.accounts.filter(a=>a.role==='admin').length;
+function renderAcc(){
+  $('acclist').innerHTML=S.accounts.map(a=>{const self=me&&a.id===me.id;return `<li data-id="${esc(a.id)}"><div class="an">${esc(a.name)}${self?' <span>(vous)</span>':''}</div><select class="ar" aria-label="Rôle de ${esc(a.name)}"><option value="user"${a.role==='user'?' selected':''}>Utilisateur</option><option value="admin"${a.role==='admin'?' selected':''}>Administrateur</option></select><input class="ap" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="Nouveau code PIN" aria-label="Nouveau code PIN de ${esc(a.name)}" autocomplete="new-password"><div class="ab"><button type="button" data-a="pin">Changer le PIN</button><button type="button" data-a="del" class="qdel"${self?' disabled title="Vous ne pouvez pas supprimer votre propre compte"':''}>Supprimer</button></div></li>`}).join('');
+}
+const accOf=el=>{const li=el.closest('li');return li&&S.accounts.find(a=>a.id===li.dataset.id)};
+$('accBtn').onclick=()=>{if(!me||me.role!=='admin')return;renderAcc();amsg('');accdlg.showModal()};
+$('acclist').addEventListener('change',e=>{
+  if(!e.target.classList.contains('ar'))return;
+  const a=accOf(e.target),nr=e.target.value;if(!a)return;
+  if(a.role==='admin'&&nr!=='admin'&&admins()<=1){e.target.value='admin';amsg('Il faut garder au moins un administrateur.');return}
+  a.role=nr;persist();amsg(a.name+' est maintenant '+(nr==='admin'?'administrateur':'utilisateur')+'.',true);
+  if(me&&a.id===me.id&&nr!=='admin'){applyAuth();accdlg.close();toast('Vous n\'êtes plus administrateur')}
+});
+$('acclist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('ap')){e.preventDefault();e.target.closest('li').querySelector('[data-a="pin"]').click()}});
+$('acclist').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const a=accOf(b);if(!a)return;
+  if(b.dataset.a==='pin'){
+    const inp=b.closest('li').querySelector('.ap'),pin=inp.value.trim();
+    if(!validPin(pin)){amsg('Le code PIN doit compter de 4 à 8 chiffres.');inp.focus();return}
+    a.salt=newSalt();a.hash=pinHash(a.salt,pin);persist();inp.value='';amsg('Code PIN de '+a.name+' modifié.',true);return;
+  }
+  if(me&&a.id===me.id)return;
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirmer';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent='Supprimer'}},4000);return}
+  if(a.role==='admin'&&admins()<=1){amsg('Il faut garder au moins un administrateur.');return}
+  S.accounts.splice(S.accounts.indexOf(a),1);persist();renderAcc();amsg('Compte '+a.name+' supprimé.',true);
+});
+$('accform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('anm').value.trim().replace(/\s+/g,' '),pin=$('apn').value.trim(),role=$('arl').value;
+  if(!name){amsg('Saisissez un nom d\'utilisateur.');$('anm').focus();return}
+  if(S.accounts.some(a=>norm(a.name)===norm(name))){amsg('Ce nom d\'utilisateur existe déjà.');$('anm').focus();return}
+  if(!validPin(pin)){amsg('Le code PIN doit compter de 4 à 8 chiffres.');$('apn').focus();return}
+  const salt=newSalt();S.accounts.push({id:'u-'+uid(),name,role,salt,hash:pinHash(salt,pin)});persist();
+  $('anm').value='';$('apn').value='';$('arl').value='user';renderAcc();amsg('Compte '+name+' ajouté.',true);$('anm').focus();
+});
+accdlg.addEventListener('click',e=>{if(e.target===accdlg)accdlg.close()});
 
 $('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
 document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>e.preventDefault());
@@ -369,12 +757,18 @@ stage.addEventListener('drop',e=>loadFile(e.dataTransfer&&e.dataTransfer.files[0
 
 document.addEventListener('click',e=>{const b=e.target.closest('button,input[type=checkbox],input[type=range]');if(b&&e.detail>0&&document.activeElement===b)b.blur()});
 document.addEventListener('keydown',e=>{
+  if(document.body.classList.contains('locked')||qdlg.open||accdlg.open)return;
   const tg=e.target,tag=tg.tagName,k=e.key;
+  if(k==='Escape'&&menuOpen){e.preventDefault();closeMenu(true);return}
   if(tg===txt){if(k==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();commit()}else if(k==='Escape'){e.preventDefault();finish()}return}
   if(tag==='LABEL'&&(k==='Enter'||k===' ')){e.preventDefault();tg.click();return}
   if(tag==='BUTTON'&&(k==='Enter'||k===' '))return;
+  if(tg===rateEl&&/^(Arrow|Home|End|Page)/.test(k))return;
   if((tag==='INPUT'&&tg.type!=='range'&&tg.type!=='checkbox')||tag==='SELECT'||tag==='TEXTAREA'||tg.isContentEditable)return;
   if(e.ctrlKey||e.metaKey||e.altKey||!hasVid())return;
+  /* 1 à 9 : chiffres directs, pavé numérique, ou rangée du haut AZERTY sans Maj (sauf la touche 6, qui donne « - » : vitesse) */
+  const qi=/^[1-9]$/.test(k)?+k-1:(/^(Digit|Numpad)[1-9]$/.test(e.code)&&!e.shiftKey&&k!=='-'?+e.code.slice(-1)-1:-1);
+  if(qi>=0){e.preventDefault();if(S.quick[qi])quickAdd(qi);else toast('Aucun constat rapide n° '+(qi+1));return}
   if(k===' '||k==='k'){e.preventDefault();toggle()}
   else if(k==='Enter'||k==='n'||k==='N'){e.preventDefault();capture()}
   else if(k==='ArrowLeft'){e.preventDefault();seekBy(e.shiftKey?-30:-5)}
@@ -385,7 +779,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='-'){e.preventDefault();stepRate(-1)}
 });
 
-markRate();ppIcon();render();showCap();updTime();
+applyAuth();markRate();ppIcon();renderChips();updToQuick();render();showCap();updTime();
 }
 </script>
 </body></html>
